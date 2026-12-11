@@ -131,7 +131,7 @@ inline constexpr const char* C_AddSipGatewaySchema = R"(
 			"name": {"type": "string", "minLength": 2, "maxLength": 30},
 			"sip_profile": {"type": "string", "minLength": 2, "maxLength": 15},
 			"enable": {"type": "boolean", "enum" : [true,false] },
-			"capacity": {"type": "integer", "minimum": 1, "maximum": 10000},
+			"capacity": {"type": "integer", "minimum": 1},
 			"cps": {"type": "integer"},
 			"params": {"type": "object" },
 			"variables": {"type": "object"},
