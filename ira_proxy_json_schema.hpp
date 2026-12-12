@@ -35,6 +35,11 @@ inline constexpr const char* C_ConfFileSchema = R"(
 				"media_public_ip": { "type": "string", "minLength": 2, "maxLength": 50 },
 				"rtp_port_min":    { "type": "integer", "minimum": 1024, "maximum": 65534, "default": 16000 },
 				"rtp_port_max":    { "type": "integer", "minimum": 1025, "maximum": 65535, "default": 45999 },
+				"ping_fail_threshold": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2 },
+				"sip_t1_ms":    {"type": "integer", "minimum": 100,  "maximum": 2000},
+				"sip_t2_ms":    {"type": "integer", "minimum": 1000, "maximum": 8000},
+				"sip_t4_ms":    {"type": "integer", "minimum": 1000, "maximum": 10000},
+				"sip_t1x64_ms": {"type": "integer", "minimum": 2000, "maximum": 64000},
                 "enable_sip_logging": {"type": "boolean", "default": false}
             },
             "required": [ "name", "proxy_host", "proxy_sip_port" ]
