@@ -13,6 +13,8 @@ inline constexpr const char* C_ConfFileSchema = R"(
       "gateway_dir": {"type": "string", "minLength": 1, "maxLength": 300},
 	  "allow_unknown_sources": {"type": "boolean", "default": false},
       "routing_rules_filename": {"type": "string", "minLength": 5, "maxLength": 200},
+      "media_timeout_seconds": {"type": "integer", "minimum": 0, "maximum": 3600, "default": 30},
+      "sofia-sip_log_level": {"type": "integer", "minimum": 0, "maximum": 9, "default": 0},
       "profiles": {
         "type": "array",
         "minItems": 1,
@@ -35,7 +37,6 @@ inline constexpr const char* C_ConfFileSchema = R"(
 				"media_public_ip": { "type": "string", "minLength": 2, "maxLength": 50 },
 				"rtp_port_min":    { "type": "integer", "minimum": 1024, "maximum": 65534, "default": 16000 },
 				"rtp_port_max":    { "type": "integer", "minimum": 1025, "maximum": 65535, "default": 45999 },
-				"ping_fail_threshold": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2 },
 				"sip_t1_ms":    {"type": "integer", "minimum": 100,  "maximum": 2000},
 				"sip_t2_ms":    {"type": "integer", "minimum": 1000, "maximum": 8000},
 				"sip_t4_ms":    {"type": "integer", "minimum": 1000, "maximum": 10000},
@@ -77,6 +78,7 @@ inline constexpr const char* C_GatewaySchema = R"(
         "from_domain":     {"type": "string", "minLength": 1, "maxLength": 255},
         "extension":       {"type": "string", "minLength": 1, "maxLength": 128},
 		"ping_seconds":    {"type": "integer", "minimum": 0, "maximum": 3600, "default": 0},
+		"ping_fail_threshold": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2 },
         "expire_seconds":  {"type": "integer", "minimum": 60, "maximum": 86400, "default": 3600},
         "retry_seconds":   {"type": "integer", "minimum": 5, "maximum": 3600, "default": 30}
     },
