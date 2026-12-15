@@ -124,3 +124,53 @@ inline constexpr const char* C_RouteSchema = R"(
 		}
 	}
 })";
+
+inline constexpr const char* C_ReloadRoutesSchema = R"(
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "event_name": {"type": "string", "const": "request_reload_routes"},
+      "event_data": {
+        "type": "object"
+      }
+    },
+    "required": ["event_name", "event_data"],
+    "additionalProperties": false
+})";
+
+inline constexpr const char* C_ReloadGatewaySchema = R"(
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "event_name": {"type": "string", "const": "request_reload_gateway"},
+      "event_data": {
+        "type": "object",
+        "properties": {
+          "gateway_name": {"type": "string", "minLength": 1, "maxLength": 64}
+        },
+        "required": ["gateway_name"]
+      }
+    },
+    "required": ["event_name", "event_data"],
+    "additionalProperties": false
+})";
+
+inline constexpr const char* C_ReloadProfileSchema = R"(
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "event_name": {"type": "string", "const": "request_reload_profile"},
+      "event_data": {
+        "type": "object",
+        "properties": {
+          "profile_name": {"type": "string", "minLength": 1, "maxLength": 64}
+        },
+        "required": ["profile_name"]
+      }
+    },
+    "required": ["event_name", "event_data"],
+    "additionalProperties": false
+})";
