@@ -14,6 +14,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 	  "allow_unknown_sources": {"type": "boolean", "default": false},
       "routing_rules_filename": {"type": "string", "minLength": 5, "maxLength": 200},
       "media_timeout_seconds": {"type": "integer", "minimum": 0, "maximum": 3600, "default": 30},
+      "media_threads": {"type": "integer", "minimum": 0, "default": 0, "description": "Number of media I/O threads, 0 = auto-detect based on CPU cores"}, 
       "sofia-sip_log_level": {"type": "integer", "minimum": 0, "maximum": 9, "default": 0},
       "profiles": {
         "type": "array",
@@ -102,28 +103,89 @@ inline constexpr const char* C_GatewaySchema = R"(
 
 // Schema for SIP proxy routing table. Each entry is a JSON object with the following fields:
 
-inline constexpr const char* C_RouteSchema = R"(
-{
-	"$schema": "http://json-schema.org/draft-07/schema#",
-    "type": "object",
-    "properties": {
-      "routes": 
-	{
-        "type": "array",
-        "minItems": 1,
-        "uniqueItems": true,
-        "items": {
-			"type": "object",
-			"properties": {
-				"src_gateway": {"type": "string", "minLength": 1, "maxLength": 64},
-				"dest_gateway": {"type": "string", "minLength": 1, "maxLength": 64}
-			},
-			"required": ["src_gateway", "dest_gateway"],
-			"additionalProperties": false
-			}
-		}
-	}
-})";
+inline constexpr const char* C_DialPlanSchema = R"(
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="ApplicationType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="route"/>
+      <xs:enumeration value="ringing"/>
+      <xs:enumeration value="sleep"/>
+      <xs:enumeration value="answer"/>
+      <xs:enumeration value="play"/>
+      <xs:enumeration value="reject"/>
+      <xs:enumeration value="hangup"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="include">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="context" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="extension" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="condition" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="action" minOccurs="1" maxOccurs="unbounded">
+                            <xs:complexType>
+                              <xs:attribute name="application" type="ApplicationType" use="required"/>
+                              <xs:attribute name="data" type="xs:string" use="optional"/>
+                            </xs:complexType>
+                          </xs:element>
+                        </xs:sequence>
+                        <xs:attribute name="field" use="required">
+                          <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                              <xs:enumeration value="destination_number"/>
+                            </xs:restriction>
+                          </xs:simpleType>
+                        </xs:attribute>
+                        <xs:attribute name="expression" type="xs:string" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="name" type="xs:string" use="required"/>
+                  <xs:attribute name="continue" type="xs:boolean" use="optional" default="false"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="name" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>)";
+
+inline constexpr const char* C_DialPlanExample = R"(
+<include>
+  <context name="default">
+    <extension name="proxy_to_carrier">
+      <condition field="destination_number" expression="^9(\d+)$">
+        <action application="route" data="carrier_b"/>
+      </condition>
+    </extension>
+    <extension name="sim_answer_play">
+      <condition field="destination_number" expression="^1000$">
+        <action application="ringing"/>
+        <action application="sleep" data="500"/>
+        <action application="answer"/>
+        <action application="play" data="c:\Epi\audio\test_8k.wav 15"/>
+        <action application="hangup" data="200"/>
+      </condition>
+    </extension>
+    <extension name="sim_busy">
+      <condition field="destination_number" expression="^4860$">
+        <action application="reject" data="486"/>
+      </condition>
+    </extension>
+  </context>
+</include>
+)";
 
 inline constexpr const char* C_ReloadRoutesSchema = R"(
 {
@@ -173,4 +235,28 @@ inline constexpr const char* C_ReloadProfileSchema = R"(
     },
     "required": ["event_name", "event_data"],
     "additionalProperties": false
+})";
+
+inline constexpr const char* C_DummyMakeCallSchema = R"(
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "event_name": {"type": "string", "enum": ["request_make_call"] },
+      "event_data": {"type": "object",
+			"properties": {
+			  "call_uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+			  "gateway": {"type": "string", "minLength": 2, "maxLength": 60},
+			  "campaign": {"type": "string", "minLength": 2, "maxLength": 60},
+			  "tenant_id": {"type": "string" , "minLength": 2, "maxLength": 20},
+			  "to_number": {"type": "string", "minLength": 3, "maxLength": 25},
+			  "from_number": {"type": "string", "maxLength": 25},
+              "profile_name": {"type": "string", "minLength": 1, "maxLength": 64},
+			  "event_subject": {"type": "string", "minLength": 2, "maxLength": 50}
+			},
+			"required": [ "call_uuid", "gateway", "to_number", "tenant_id","event_subject","from_number", "profile_name" ],
+            "additionalProperties": true
+		}
+    },
+    "required": [ "event_name", "event_data"]
 })";
