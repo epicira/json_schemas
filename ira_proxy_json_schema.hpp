@@ -25,6 +25,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
             "properties": {
                 "name": { "type": "string", "minLength": 1 },
                 "enable": {"type": "boolean"},
+                "max_channels": {"type": "integer", "minimum": 10, "maximum": 25000, "default": 5000, "description": "One proxy session will need two channels per call, but one channel for endpoint"},
                 "proxy_host": { "type": "string", "minLength": 7, "maxLength": 50 },
                 "contact_host": { "type": "string", "minLength": 7, "maxLength": 50 },
                 "tls_cert_dir": {"type": "string", "minLength": 2, "maxLength": 200},
