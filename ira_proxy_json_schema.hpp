@@ -6,7 +6,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
     "type": "object",
     "properties": {
       "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
-	  "eventlog_level": {"type": "string", "enum" : ["debug", "info", "warn", "err", "critical","trace"], "default": "info"},
+	  "eventlog_level": {"type": "string", "enum" : ["debug", "info", "warn", "err", "critical","trace","off"], "default": "off"},
 	  "eventlog_max_size_mb": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
       "eventlog_max_files": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
       "event_subject": {"type": "string", "minLength": 5},
