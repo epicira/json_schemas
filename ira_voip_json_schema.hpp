@@ -182,6 +182,7 @@ inline constexpr const char* C_GatewaySchema = R"(
 		"extension":       {"type": "string", "minLength": 1, "maxLength": 128},
 		"ping_seconds":    {"type": "integer", "minimum": 0, "maximum": 3600, "default": 0},
 		"ping_fail_threshold": { "type": "integer", "minimum": 1, "maximum": 10, "default": 2 },
+		"require_siprec_cap": { "type": "boolean", "default": false },
 		"expire_seconds":  {"type": "integer", "minimum": 60, "maximum": 86400, "default": 3600},
 		"retry_seconds":   {"type": "integer", "minimum": 5, "maximum": 3600, "default": 30}
 	},
