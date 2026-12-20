@@ -37,7 +37,75 @@ inline constexpr const char* C_ConfFileSchema = R"(
 				"rtp_port_min":    { "type": "integer", "minimum": 1024, "maximum": 65534, "default": 16000 },
 				"rtp_port_max":    { "type": "integer", "minimum": 1025, "maximum": 65535, "default": 45999 },
 				"sip_shards":   {"type": "integer", "minimum": 0, "maximum": 64, "default": 0, "description": "Number of libre SIP worker shards, 0 = auto"},
-				"enable_sip_logging": {"type": "boolean", "default": false}
+				"enable_sip_logging": {"type": "boolean", "default": false},
+				"phone_registration": {
+					"type": "object",
+					"properties": {
+						"enable": { "type": "boolean", "default": false },
+						"auth_calls": { "type": "boolean", "default": true },
+						"realm": { "type": "string", "minLength": 1, "maxLength": 255 },
+						"min_expires": { "type": "integer", "minimum": 30, "maximum": 3600, "default": 60 },
+						"max_expires": { "type": "integer", "minimum": 60, "maximum": 86400, "default": 3600 },
+						"password": { "type": "string", "minLength": 1, "maxLength": 128 },
+						"allow_cidrs": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+						},
+						"deny_cidrs": {
+							"type": "array",
+							"uniqueItems": true,
+							"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+						},
+						"extensions": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+									"auth_username": { "type": "string", "minLength": 1, "maxLength": 128 },
+									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
+									"allow_cidrs": {
+										"type": "array",
+										"uniqueItems": true,
+										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+									},
+									"deny_cidrs": {
+										"type": "array",
+										"uniqueItems": true,
+										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+									}
+								},
+								"required": [ "extension" ],
+								"additionalProperties": false
+							}
+						},
+						"extension_ranges": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+									"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
+									"allow_cidrs": {
+										"type": "array",
+										"uniqueItems": true,
+										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+									},
+									"deny_cidrs": {
+										"type": "array",
+										"uniqueItems": true,
+										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+									}
+								},
+								"required": [ "start", "end" ],
+								"additionalProperties": false
+							}
+						}
+					},
+					"additionalProperties": false
+				}
 			},
 			"required": [ "name", "proxy_host", "proxy_sip_port" ]
 		}
@@ -45,6 +113,42 @@ inline constexpr const char* C_ConfFileSchema = R"(
 	},
 	"required": [ "tenant_id", "profiles"]
 })";
+
+inline constexpr const char* C_ProfileExample = R"(
+{
+  "name": "internal",
+  "proxy_host": "10.0.0.10",
+  "proxy_sip_port": 5060,
+  "phone_registration": {
+    "enable": true,
+    "auth_calls": true,
+    "realm": "ira.local",
+    "min_expires": 60,
+    "max_expires": 3600,
+    "password": "defaultProfilePassword",
+    "allow_cidrs": ["10.0.0.0/8", "192.168.0.0/16"],
+    "deny_cidrs": ["192.168.100.0/24"],
+    "extension_ranges": [
+      {
+        "start": "1000",
+        "end": "1099",
+        "password": "rangePassword",
+        "allow_cidrs": ["10.10.0.0/16"]
+      }
+    ],
+    "extensions": [
+      {
+        "extension": "1001",
+        "password": "ext1001Password",
+        "deny_cidrs": ["10.10.5.50/32"]
+      },
+      {
+        "extension": "2001"
+      }
+    ]
+  }
+}
+)";
 
 // One file per gateway, e.g. <gateway_dir>/carrier_a.json
 inline constexpr const char* C_GatewaySchema = R"(
@@ -118,7 +222,8 @@ inline constexpr const char* C_DialPlanSchema = R"(
 								"match": {
 									"type": "object",
 									"properties": {
-										"destination": { "type": "string", "minLength": 1 }
+										"destination": { "type": "string", "minLength": 1 },
+										"caller": { "type": "string", "minLength": 1 }
 									},
 									"required": ["destination"],
 									"additionalProperties": false
@@ -137,11 +242,32 @@ inline constexpr const char* C_DialPlanSchema = R"(
 							"properties": {
 								"name": { "type": "string", "minLength": 1 },
 								"enabled": { "type": "boolean", "default": true },
+								"match": {
+									"type": "object",
+									"properties": {
+										"destination": { "type": "string", "minLength": 1 },
+										"caller": { "type": "string", "minLength": 1 }
+									},
+									"required": ["destination"],
+									"additionalProperties": false
+								},
+								"route_registered": { "type": "boolean", "const": true },
+								"target_profile": { "type": "string", "minLength": 1 }
+							},
+							"required": ["name", "match", "route_registered"],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"name": { "type": "string", "minLength": 1 },
+								"enabled": { "type": "boolean", "default": true },
 								"direction": { "type": "string", "enum": ["inbound", "outbound"], "default": "inbound" },
 								"match": {
 									"type": "object",
 									"properties": {
-										"destination": { "type": "string", "minLength": 1 }
+										"destination": { "type": "string", "minLength": 1 },
+										"caller": { "type": "string", "minLength": 1 }
 									},
 									"required": ["destination"],
 									"additionalProperties": false
@@ -224,7 +350,7 @@ inline constexpr const char* C_DialPlanSchema = R"(
 inline constexpr const char* C_DialPlanExample = R"(
 {
 	"profiles": {
-		"default": [
+		"common": [
 			{
 				"name": "load_test_playback",
 				"enabled": true,
@@ -242,6 +368,14 @@ inline constexpr const char* C_DialPlanExample = R"(
 					"destination": "^9(\\d+)$"
 				},
 				"gateways": ["carrier_b", "carrier_c"]
+			},
+			{
+				"name": "route_to_phones",
+				"enabled": true,
+				"match": {
+					"destination": "^10\\d{2}$"
+				},
+				"route_registered": true
 			},
 			{
 				"name": "sim_answer_play",
@@ -266,6 +400,18 @@ inline constexpr const char* C_DialPlanExample = R"(
 				"actions": [
 					{ "type": "reject", "code": 486 }
 				]
+			},
+			{
+				"name": "call_registered_ext",
+				"direction": "inbound",
+				"match": { "destination": "^(10[0-9]{2}|2001)$" },
+				"route_registered": true
+			},
+			{
+				"name": "phone_to_pstn",
+				"direction": "inbound",
+				"match": { "caller": "^10[0-9]{2}$", "destination": "^[0-9]{10}$" },
+				"gateways": ["trunk1"]
 			}
 		]
 	}

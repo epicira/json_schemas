@@ -23,7 +23,8 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                                 "match": {
                                     "type": "object",
                                     "properties": {
-                                        "destination": { "type": "string", "minLength": 1 }
+                                        "destination": { "type": "string", "minLength": 1 },
+                                        "caller": { "type": "string", "minLength": 1 }
                                     },
                                     "required": ["destination"],
                                     "additionalProperties": false
@@ -45,7 +46,28 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                                 "match": {
                                     "type": "object",
                                     "properties": {
-                                        "destination": { "type": "string", "minLength": 1 }
+                                        "destination": { "type": "string", "minLength": 1 },
+                                        "caller": { "type": "string", "minLength": 1 }
+                                    },
+                                    "required": ["destination"],
+                                    "additionalProperties": false
+                                },
+                                "route_registered": { "type": "boolean", "const": true },
+                                "target_profile": { "type": "string", "minLength": 1 }
+                            },
+                            "required": ["name", "match", "route_registered"],
+                            "additionalProperties": false
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "name": { "type": "string", "minLength": 1 },
+                                "enabled": { "type": "boolean", "default": true },
+                                "match": {
+                                    "type": "object",
+                                    "properties": {
+                                        "destination": { "type": "string", "minLength": 1 },
+                                        "caller": { "type": "string", "minLength": 1 }
                                     },
                                     "required": ["destination"],
                                     "additionalProperties": false
@@ -80,7 +102,7 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
 inline constexpr const char* C_ProxyDialPlanExample = R"(
 {
     "profiles": {
-        "default": [
+        "common": [
             {
                 "name": "proxy_to_carrier",
                 "enabled": true,
@@ -88,6 +110,14 @@ inline constexpr const char* C_ProxyDialPlanExample = R"(
                     "destination": "^9(\\d+)$"
                 },
                 "gateways": ["carrier_b", "carrier_c"]
+            },
+            {
+                "name": "route_to_phones",
+                "enabled": true,
+                "match": {
+                    "destination": "^10\\d{2}$"
+                },
+                "route_registered": true
             },
             {
                 "name": "reject_blocked",
