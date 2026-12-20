@@ -31,6 +31,8 @@ inline constexpr const char* C_ConfFileSchema = R"(
 				"tls_password": {"type": "string", "minLength": 2, "maxLength": 100},
 				"proxy_sip_port": {"type": "integer", "minimum": 1024, "maximum": 65535, "default": 5060 },
 				"proxy_tls_port": {"type": "integer", "minimum": 1024, "maximum": 65535, "default": 5061 },
+				"proxy_ws_port":  {"type": "integer", "minimum": 0, "maximum": 65535, "default": 0, "description": "SIP over WebSocket (ws) listener port for WebRTC phones; 0 = disabled" },
+				"proxy_wss_port": {"type": "integer", "minimum": 0, "maximum": 65535, "default": 0, "description": "SIP over secure WebSocket (wss) listener port for WebRTC phones (requires tls_cert_dir); 0 = disabled" },
 				"enable_reinvite": {"type": "boolean", "default": true },
 				"media_ip":        { "type": "string", "minLength": 2, "maxLength": 50 },
 				"media_public_ip": { "type": "string", "minLength": 2, "maxLength": 50 },
