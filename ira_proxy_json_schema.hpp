@@ -1,7 +1,7 @@
 #pragma once
 #include "ira_voip_json_schema.hpp"
 
-// Schema for IraProxy routing rules (route & reject only; no local media actions)
+// Schema for IraProxy routing rules (route, siprec, event, and reject actions only; no local media actions)
 inline constexpr const char* C_ProxyDialPlanSchema = R"(
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
@@ -14,69 +14,112 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                 "type": "array",
                 "minItems": 1,
                 "items": {
-                    "oneOf": [
-                        {
+                    "type": "object",
+                    "properties": {
+                        "name": { "type": "string", "minLength": 1 },
+                        "enabled": { "type": "boolean", "default": true },
+                        "match": {
                             "type": "object",
                             "properties": {
-                                "name": { "type": "string", "minLength": 1 },
-                                "enabled": { "type": "boolean", "default": true },
-                                "match": {
+                                "destination": { "type": "string", "minLength": 1 },
+                                "caller": { "type": "string", "minLength": 1 },
+                                "headers": {
                                     "type": "object",
-                                    "properties": {
-                                        "destination": { "type": "string", "minLength": 1 },
-                                        "caller": { "type": "string", "minLength": 1 }
-                                    },
-                                    "required": ["destination"],
-                                    "additionalProperties": false
-                                },
-                                "gateways": {
-                                    "type": "array",
-                                    "minItems": 1,
-                                    "items": { "type": "string", "minLength": 1 }
+                                    "minProperties": 1,
+                                    "additionalProperties": { "type": "string", "minLength": 1 }
                                 }
                             },
-                            "required": ["name", "match", "gateways"],
+                            "minProperties": 1,
                             "additionalProperties": false
                         },
-                        {
-                            "type": "object",
-                            "properties": {
-                                "name": { "type": "string", "minLength": 1 },
-                                "enabled": { "type": "boolean", "default": true },
-                                "match": {
-                                    "type": "object",
-                                    "properties": {
-                                        "destination": { "type": "string", "minLength": 1 },
-                                        "caller": { "type": "string", "minLength": 1 }
+                        "actions": {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                                "oneOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["route"] },
+                                            "target": { "type": "string", "enum": ["gateway"] },
+                                            "gateways": {
+                                                "type": "array",
+                                                "minItems": 1,
+                                                "items": { "type": "string", "minLength": 1 }
+                                            }
+                                        },
+                                        "required": ["type", "target", "gateways"],
+                                        "additionalProperties": false
                                     },
-                                    "required": ["destination"],
-                                    "additionalProperties": false
-                                },
-                                "route_registered": { "type": "boolean", "const": true },
-                                "target_profile": { "type": "string", "minLength": 1 }
-                            },
-                            "required": ["name", "match", "route_registered"],
-                            "additionalProperties": false
-                        },
-                        {
-                            "type": "object",
-                            "properties": {
-                                "name": { "type": "string", "minLength": 1 },
-                                "enabled": { "type": "boolean", "default": true },
-                                "match": {
-                                    "type": "object",
-                                    "properties": {
-                                        "destination": { "type": "string", "minLength": 1 },
-                                        "caller": { "type": "string", "minLength": 1 }
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["route"] },
+                                            "target": { "type": "string", "enum": ["extension"] },
+                                            "profile": { "type": "string", "minLength": 1 }
+                                        },
+                                        "required": ["type", "target"],
+                                        "additionalProperties": false
                                     },
-                                    "required": ["destination"],
-                                    "additionalProperties": false
-                                },
-                                "actions": {
-                                    "type": "array",
-                                    "minItems": 1,
-                                    "maxItems": 1,
-                                    "items": {
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["siprec"] },
+                                            "gateways": {
+                                                "type": "array",
+                                                "minItems": 1,
+                                                "items": { "type": "string", "minLength": 1 }
+                                            },
+                                            "stream_leg": { "type": "string", "enum": ["both", "aleg", "bleg"], "default": "both" },
+                                            "trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
+                                        },
+                                        "required": ["type", "gateways"],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["event"] },
+                                            "events": {
+                                                "type": "array",
+                                                "uniqueItems": true,
+                                                "items": {
+                                                    "type": "string",
+                                                    "enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
+                                                }
+                                            },
+                                            "event_subject": { "type": "string", "minLength": 2 }
+                                        },
+                                        "required": ["type"],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["set_call_param"] },
+                                            "params": { "type": "object" }
+                                        },
+                                        "required": ["type", "params"],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["record"] },
+                                            "format": {
+                                                "type": "string",
+                                                "enum": ["pcm_wav", "wav", "ulaw_wav", "alaw_wav", "g722_wav", "flac", "mp3"],
+                                                "default": "pcm_wav"
+                                            },
+                                            "flac_level": { "type": "integer", "minimum": 0, "maximum": 8, "default": 5 },
+                                            "mp3_quality": { "type": "integer", "minimum": 0, "maximum": 9, "default": 5 },
+                                            "mp3_bitrate": { "type": "integer", "minimum": 16, "maximum": 320, "default": 64 },
+                                            "trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
+                                        },
+                                        "required": ["type"],
+                                        "additionalProperties": false
+                                    },
+                                    {
                                         "type": "object",
                                         "properties": {
                                             "type": { "type": "string", "enum": ["reject"] },
@@ -85,12 +128,12 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                                         "required": ["type"],
                                         "additionalProperties": false
                                     }
-                                }
-                            },
-                            "required": ["name", "match", "actions"],
-                            "additionalProperties": false
+                                ]
+                            }
                         }
-                    ]
+                    },
+                    "required": ["name", "match", "actions"],
+                    "additionalProperties": false
                 }
             }
         }
@@ -109,7 +152,10 @@ inline constexpr const char* C_ProxyDialPlanExample = R"(
                 "match": {
                     "destination": "^9(\\d+)$"
                 },
-                "gateways": ["carrier_b", "carrier_c"]
+                "actions": [
+                    { "type": "event", "events": ["bridging", "ringing", "answered", "hangup"] },
+                    { "type": "route", "target": "gateway", "gateways": ["carrier_b", "carrier_c"] }
+                ]
             },
             {
                 "name": "route_to_phones",
@@ -117,7 +163,9 @@ inline constexpr const char* C_ProxyDialPlanExample = R"(
                 "match": {
                     "destination": "^10\\d{2}$"
                 },
-                "route_registered": true
+                "actions": [
+                    { "type": "route", "target": "extension" }
+                ]
             },
             {
                 "name": "reject_blocked",
