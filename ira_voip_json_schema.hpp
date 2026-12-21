@@ -346,7 +346,24 @@ inline constexpr const char* C_DialPlanSchema = R"(
 													"enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
 												}
 											},
-											"event_subject": { "type": "string", "minLength": 2 }
+											"event_subject": { "type": "string", "minLength": 2 },
+											"sip_headers": {
+												"type": "array",
+												"minItems": 1,
+												"items": {
+													"type": "object",
+													"properties": {
+														"event_name": {
+															"type": "string",
+															"enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
+														},
+														"sip_header": { "type": "string", "minLength": 1, "maxLength": 128 },
+														"var_name": { "type": "string", "minLength": 1, "maxLength": 128 }
+													},
+													"required": ["event_name", "sip_header", "var_name"],
+													"additionalProperties": false
+												}
+											}
 										},
 										"required": ["type"],
 										"additionalProperties": false
