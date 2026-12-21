@@ -5,6 +5,12 @@ inline constexpr const char* C_ConfFileSchema = R"(
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
+	  "config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
+	  "node_id": {"type": "string", "minLength": 1, "maxLength": 128},
+	  "role": {"type": "string", "minLength": 1, "maxLength": 64},
+	  "allow_cached_fallback": {"type": "boolean", "default": true},
+	  "central_fetch_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120, "default": 15},
+	  "central_retry_interval_seconds": {"type": "integer", "minimum": 1, "maximum": 300, "default": 5},
 	  "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
 	  "eventlog_level": {"type": "string", "enum" : ["debug", "info", "warn", "err", "critical","trace","off"], "default": "off"},
 	  "eventlog_max_size_mb": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
@@ -16,6 +22,85 @@ inline constexpr const char* C_ConfFileSchema = R"(
 	  "routing_rules_filename": {"type": "string", "minLength": 5, "maxLength": 200},
 	  "media_timeout_seconds": {"type": "integer", "minimum": 0, "maximum": 3600, "default": 30},
 	  "media_threads": {"type": "integer", "minimum": 0, "default": 0, "description": "Number of media I/O threads, 0 = auto-detect based on CPU cores"},
+	  "ocs": {
+		"type": "object",
+		"properties": {
+			"enable": { "type": "boolean", "default": false },
+			"url": { "type": "string", "minLength": 8, "maxLength": 512, "pattern": "^https?://" },
+			"local_bind_ip": { "type": "string", "minLength": 2, "maxLength": 64 },
+			"tenant": { "type": "string", "minLength": 1, "maxLength": 128 },
+			"category": { "type": "string", "minLength": 1, "maxLength": 64, "default": "call" },
+			"request_type": { "type": "string", "enum": ["*prepaid", "*postpaid", "*pseudoprepaid", "*rated", "*none"], "default": "*prepaid" },
+			"timeout_ms": { "type": "integer", "minimum": 100, "maximum": 30000, "default": 1500 },
+			"debit_interval_seconds": { "type": "integer", "minimum": 1, "maximum": 3600, "default": 30 },
+			"min_usage_seconds": { "type": "integer", "minimum": 0, "maximum": 3600, "default": 1 },
+			"fail_open": { "type": "boolean", "default": false },
+			"process_cdr": { "type": "boolean", "default": true },
+			"get_routes": { "type": "boolean", "default": false },
+			"authorize_all_calls": { "type": "boolean", "default": false },
+			"reject_code": { "type": "integer", "minimum": 400, "maximum": 699, "default": 402 },
+			"retry_attempts": { "type": "integer", "minimum": 0, "maximum": 5, "default": 2 },
+			"retry_backoff_ms": { "type": "integer", "minimum": 50, "maximum": 10000, "default": 500 },
+			"circuit_breaker_threshold": { "type": "integer", "minimum": 0, "maximum": 100, "default": 5 },
+			"circuit_breaker_cooldown_seconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 15 },
+			"send_idempotency_header": { "type": "boolean", "default": true },
+			"extra_headers": {
+				"type": "object",
+				"additionalProperties": { "type": "string", "maxLength": 1024 }
+			},
+			"allowed_callback_cidrs": {
+				"type": "array",
+				"uniqueItems": true,
+				"items": { "type": "string", "minLength": 2, "maxLength": 64 }
+			},
+			"tls": {
+				"type": "object",
+				"properties": {
+					"verify_peer": { "type": "boolean", "default": true },
+					"verify_hostname": { "type": "boolean", "default": true },
+					"ca_cert_file": { "type": "string", "minLength": 1, "maxLength": 300 },
+					"client_cert_file": { "type": "string", "minLength": 1, "maxLength": 300 },
+					"client_key_file": { "type": "string", "minLength": 1, "maxLength": 300 },
+					"client_key_passphrase_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+					"client_key_passphrase": { "type": "string", "maxLength": 256 },
+					"min_tls_version": { "type": "string", "enum": ["1.2", "1.3"], "default": "1.2" }
+				},
+				"additionalProperties": false
+			},
+			"auth": {
+				"type": "object",
+				"properties": {
+					"type": { "type": "string", "enum": ["none", "bearer_static", "oauth2_client_credentials", "jwt_bearer"], "default": "none" },
+					"token": { "type": "string", "minLength": 1, "maxLength": 4096 },
+					"token_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+					"token_url": { "type": "string", "minLength": 8, "maxLength": 512, "pattern": "^https?://" },
+					"client_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+					"client_secret": { "type": "string", "minLength": 1, "maxLength": 512 },
+					"client_secret_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+					"scope": { "type": "string", "maxLength": 512 },
+					"audience": { "type": "string", "maxLength": 512 },
+					"refresh_margin_seconds": { "type": "integer", "minimum": 1, "maximum": 600, "default": 30 },
+					"jwt_issuer": { "type": "string", "minLength": 1, "maxLength": 256 },
+					"jwt_subject": { "type": "string", "minLength": 1, "maxLength": 256 },
+					"jwt_audience": { "type": "string", "minLength": 1, "maxLength": 512 },
+					"jwt_key_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+					"jwt_algorithm": { "type": "string", "enum": ["RS256", "ES256"], "default": "RS256" },
+					"jwt_private_key_file": { "type": "string", "minLength": 1, "maxLength": 300 },
+					"jwt_private_key_passphrase_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+					"jwt_private_key_passphrase": { "type": "string", "maxLength": 256 },
+					"jwt_ttl_seconds": { "type": "integer", "minimum": 30, "maximum": 3600, "default": 300 }
+				},
+				"additionalProperties": false
+			}
+		},
+		"additionalProperties": false,
+		"allOf": [
+			{
+				"if": { "properties": { "enable": { "const": true } }, "required": ["enable"] },
+				"then": { "required": ["url"] }
+			}
+		]
+	  },
 	  "profiles": {
 		"type": "array",
 		"minItems": 1,
@@ -114,7 +199,16 @@ inline constexpr const char* C_ConfFileSchema = R"(
 		}
 	  }
 	},
-	"required": [ "tenant_id", "profiles"]
+	"oneOf": [
+		{
+			"properties": { "config_mode": { "enum": [ "central" ] } },
+			"required": [ "config_mode" ]
+		},
+		{
+			"properties": { "config_mode": { "enum": [ "local" ] } },
+			"required": [ "tenant_id", "profiles" ]
+		}
+	]
 })";
 
 inline constexpr const char* C_ProfileExample = R"(
@@ -390,6 +484,25 @@ inline constexpr const char* C_DialPlanSchema = R"(
 											"mp3_quality": { "type": "integer", "minimum": 0, "maximum": 9, "default": 5 },
 											"mp3_bitrate": { "type": "integer", "minimum": 16, "maximum": 320, "default": 64 },
 											"trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
+										},
+										"required": ["type"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"type": { "type": "string", "enum": ["ocs"] },
+											"enable": { "type": "boolean", "default": true },
+											"request_type": { "type": "string", "enum": ["*prepaid", "*postpaid", "*pseudoprepaid", "*rated", "*none"] },
+											"tenant": { "type": "string", "minLength": 1, "maxLength": 128 },
+											"category": { "type": "string", "minLength": 1, "maxLength": 64 },
+											"account": { "type": "string", "minLength": 1, "maxLength": 128 },
+											"subject": { "type": "string", "minLength": 1, "maxLength": 128 },
+											"debit_interval_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+											"fail_open": { "type": "boolean" },
+											"get_routes": { "type": "boolean" },
+											"reject_code": { "type": "integer", "minimum": 400, "maximum": 699 },
+											"extra_fields": { "type": "object" }
 										},
 										"required": ["type"],
 										"additionalProperties": false

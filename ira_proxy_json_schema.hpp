@@ -139,6 +139,25 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                                     {
                                         "type": "object",
                                         "properties": {
+                                            "type": { "type": "string", "enum": ["ocs"] },
+                                            "enable": { "type": "boolean", "default": true },
+                                            "request_type": { "type": "string", "enum": ["*prepaid", "*postpaid", "*pseudoprepaid", "*rated", "*none"] },
+                                            "tenant": { "type": "string", "minLength": 1, "maxLength": 128 },
+                                            "category": { "type": "string", "minLength": 1, "maxLength": 64 },
+                                            "account": { "type": "string", "minLength": 1, "maxLength": 128 },
+                                            "subject": { "type": "string", "minLength": 1, "maxLength": 128 },
+                                            "debit_interval_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+                                            "fail_open": { "type": "boolean" },
+                                            "get_routes": { "type": "boolean" },
+                                            "reject_code": { "type": "integer", "minimum": 400, "maximum": 699 },
+                                            "extra_fields": { "type": "object" }
+                                        },
+                                        "required": ["type"],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
                                             "type": { "type": "string", "enum": ["reject"] },
                                             "code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 }
                                         },
