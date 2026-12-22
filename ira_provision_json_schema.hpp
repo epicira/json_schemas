@@ -62,7 +62,8 @@ inline constexpr const char* C_ApplyConfigSnapshotSchema = R"(
 						"mp3_bitrate": { "type": "integer", "minimum": 16, "maximum": 320 },
 						"allow_unknown_sources": { "type": "boolean" },
 						"media_timeout_seconds": { "type": "integer", "minimum": 0, "maximum": 3600 },
-						"ocs": { "type": "object" }
+						"ocs": { "type": "object" },
+						"cluster": { "type": "object" }
 					}
 				},
 				"profiles": {

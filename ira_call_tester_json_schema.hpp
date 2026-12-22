@@ -123,7 +123,10 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 	  }
 	},
 	"not": {
-		"required": [ "ocs" ]
+		"anyOf": [
+			{ "required": [ "ocs" ] },
+			{ "required": [ "cluster" ] }
+		]
 	},
 	"oneOf": [
 		{

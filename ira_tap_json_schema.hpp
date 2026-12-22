@@ -64,7 +64,8 @@ inline constexpr const char* C_TapConfFileSchema = R"(
 	"not": {
 		"anyOf": [
 			{"required": ["gateway_dir"]},
-			{"required": ["routing_rules_filename"]}
+			{"required": ["routing_rules_filename"]},
+			{"required": ["cluster"]}
 		]
 	},
 	"oneOf": [

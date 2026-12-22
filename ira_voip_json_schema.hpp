@@ -199,6 +199,9 @@ inline constexpr const char* C_ConfFileSchema = R"(
 		}
 	  }
 	},
+	"not": {
+		"required": [ "cluster" ]
+	},
 	"oneOf": [
 		{
 			"properties": { "config_mode": { "enum": [ "central" ] } },
