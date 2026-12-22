@@ -184,3 +184,749 @@ inline constexpr const char* C_ProvisionNodeStatusReqSchema = R"(
 	},
 	"required": ["event_name", "event_data"]
 })";
+
+// =============================================================================
+// Central-Mode Configuration CRUD & List Request Schemas
+// =============================================================================
+
+inline constexpr const char* C_ProvisionUpsertRoleReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_role" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"description": { "type": "string", "maxLength": 500 },
+				"app_settings": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "role_name", "app_settings"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteRoleReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_role" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "role_name"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListRolesReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_roles" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertNodeReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_node" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"role_name": { "type": "string", "maxLength": 64 },
+				"ip_address": { "type": "string", "maxLength": 64 },
+				"hostname": { "type": "string", "maxLength": 255 },
+				"enabled": { "type": "boolean", "default": true },
+				"app_settings_override": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "node_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteNodeReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_node" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "node_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListNodesReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_nodes" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertProfileReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_profile" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"enabled": { "type": "boolean", "default": true },
+				"config": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "config"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteProfileReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_profile" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListProfilesReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_profiles" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertGatewayReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_gateway" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"gateway_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"enabled": { "type": "boolean", "default": true },
+				"config": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "gateway_name", "config"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteGatewayReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_gateway" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"gateway_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "gateway_name"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListGatewaysReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_gateways" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertRuleReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_rule" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"rule_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"rule_order": { "type": "integer", "minimum": 0, "default": 100 },
+				"enabled": { "type": "boolean", "default": true },
+				"rule": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "rule_name", "rule"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteRuleReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_rule" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"rule_name": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "rule_name"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListRulesReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_rules" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertExtensionReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_extension" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"enabled": { "type": "boolean", "default": true },
+				"auth_username": { "type": "string", "maxLength": 128 },
+				"password": { "type": "string", "maxLength": 128 },
+				"allow_cidrs": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"uniqueItems": true
+				},
+				"deny_cidrs": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"uniqueItems": true
+				},
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "extension"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteExtensionReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_extension" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "extension"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListExtensionsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_extensions" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionBatchUpsertExtensionsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_batch_upsert_extensions" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"replace_existing": { "type": "boolean", "default": false },
+				"extensions": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 2000,
+					"items": {
+						"type": "object",
+						"properties": {
+							"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+							"enabled": { "type": "boolean", "default": true },
+							"auth_username": { "type": "string", "maxLength": 128 },
+							"password": { "type": "string", "maxLength": 128 },
+							"allow_cidrs": {
+								"type": "array",
+								"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"uniqueItems": true
+							},
+							"deny_cidrs": {
+								"type": "array",
+								"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"uniqueItems": true
+							}
+						},
+						"required": ["extension"],
+						"additionalProperties": false
+					}
+				},
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "extensions"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionBatchDeleteExtensionsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_batch_delete_extensions" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"extensions": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 2000,
+					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"uniqueItems": true
+				},
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "extensions"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertExtensionRangeReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_upsert_extension_range" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+				"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+				"enabled": { "type": "boolean", "default": true },
+				"password": { "type": "string", "maxLength": 128 },
+				"allow_cidrs": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"uniqueItems": true
+				},
+				"deny_cidrs": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"uniqueItems": true
+				},
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "start", "end"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteExtensionRangeReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_delete_extension_range" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+				"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "profile_name", "start", "end"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListExtensionRangesReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "type": "string", "enum": [ "request_list_extension_ranges" ] },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
