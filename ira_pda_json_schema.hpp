@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_GSetConfigSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 		"type" : "object",
 		"properties" : {
 		"event_name": {"type": "string", "enum" : ["request_set_config"] },
@@ -26,7 +26,7 @@ inline constexpr const char* C_GSetConfigSchema = R"(
 
 inline constexpr const char* C_GPredictSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 		"type" : "object",
 		"properties" : {
 		"event_name": {"type": "string", "enum" : ["request_prediction"] },

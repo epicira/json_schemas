@@ -4,7 +4,7 @@
 // Schema for IraProxy routing rules (route, siprec, event, and reject actions only; no local media actions)
 inline constexpr const char* C_ProxyDialPlanSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "profiles": {
@@ -23,6 +23,13 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                             "properties": {
                                 "destination": { "type": "string", "minLength": 1 },
                                 "caller": { "type": "string", "minLength": 1 },
+                                "tenant": { "type": "string", "minLength": 2, "maxLength": 50 },
+                                "tenants": {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "uniqueItems": true,
+                                    "items": { "type": "string", "minLength": 2, "maxLength": 50 }
+                                },
                                 "headers": {
                                     "type": "object",
                                     "minProperties": 1,
@@ -117,6 +124,15 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                                             "params": { "type": "object" }
                                         },
                                         "required": ["type", "params"],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": { "type": "string", "enum": ["set_tenant"] },
+                                            "tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 }
+                                        },
+                                        "required": ["type", "tenant_id"],
                                         "additionalProperties": false
                                     },
                                     {

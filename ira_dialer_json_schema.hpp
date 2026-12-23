@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_ConfFileSchema = R"(
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "http://json-schema.org/draft-04/schema#",
   "type": "object",
   "properties": {
     "eventlog_days": {"type": "integer", "minimum": 0},
@@ -44,7 +44,7 @@ namespace dialer
 {
 inline constexpr const char* C_IraDialerMakeCallSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -76,7 +76,7 @@ inline constexpr const char* C_IraDialerMakeCallSchema = R"(
 
 inline constexpr const char* C_IraDialerBridgeCallSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -98,7 +98,7 @@ inline constexpr const char* C_IraDialerBridgeCallSchema = R"(
 
 inline constexpr const char* C_IraDialerSimpleCallActionSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -144,7 +144,7 @@ inline constexpr const char* C_IraDialerSimpleCallActionSchema = R"(
 
 inline constexpr const char* C_IraDialerPlayTtsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -169,7 +169,7 @@ inline constexpr const char* C_IraDialerPlayTtsSchema = R"(
 
 inline constexpr const char* C_IraDialerPlayUrlSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -193,7 +193,7 @@ inline constexpr const char* C_IraDialerPlayUrlSchema = R"(
 
 inline constexpr const char* C_IraDialerPlayFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -216,7 +216,7 @@ inline constexpr const char* C_IraDialerPlayFileSchema = R"(
 
 inline constexpr const char* C_IraDialerGetValidDtmfSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -249,7 +249,7 @@ inline constexpr const char* C_IraDialerGetValidDtmfSchema = R"(
 
 inline constexpr const char* C_IraDialerGetSimpleDtmfSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -274,7 +274,7 @@ inline constexpr const char* C_IraDialerGetSimpleDtmfSchema = R"(
 
 inline constexpr const char* C_IraDialerCreateGatewaySchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -295,7 +295,7 @@ inline constexpr const char* C_IraDialerCreateGatewaySchema = R"(
 
 inline constexpr const char* C_IraDialerSendDtmfSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -316,7 +316,7 @@ inline constexpr const char* C_IraDialerSendDtmfSchema = R"(
 
 inline constexpr const char* C_IraDialerDirectBridgeSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -339,7 +339,7 @@ inline constexpr const char* C_IraDialerDirectBridgeSchema = R"(
 
 inline constexpr const char* C_AddSipGatewayDefSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -362,7 +362,7 @@ inline constexpr const char* C_AddSipGatewayDefSchema = R"(
 
 inline constexpr const char* C_DeleteSipGatewaySchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -382,7 +382,7 @@ inline constexpr const char* C_DeleteSipGatewaySchema = R"(
 
 inline constexpr const char* C_InstanceActivationSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -402,7 +402,7 @@ inline constexpr const char* C_InstanceActivationSchema = R"(
 
 inline constexpr const char* C_HangupEventConfirmationSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["hangup_event_confirmation"] },

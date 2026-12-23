@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_SnmpConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"snmp_bind_ip": {"type": "string", "minLength": 1, "maxLength": 64, "default": "0.0.0.0"},

@@ -4,7 +4,7 @@
 // IraCallTester configuration schema (same as C_ConfFileSchema, without OCS integration)
 inline constexpr const char* C_CallTesterConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 	  "config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
@@ -13,7 +13,7 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 	  "allow_cached_fallback": {"type": "boolean", "default": true},
 	  "central_fetch_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120, "default": 15},
 	  "central_retry_interval_seconds": {"type": "integer", "minimum": 1, "maximum": 300, "default": 5},
-	  "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
+	  "tenants_dir": {"type": "string", "minLength": 1, "maxLength": 300},
 	  "eventlog_level": {"type": "string", "enum" : ["debug", "info", "warn", "err", "critical","trace","off"], "default": "off"},
 	  "eventlog_max_size_mb": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
 	  "eventlog_max_files": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
@@ -54,10 +54,8 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 					"properties": {
 						"enable": { "type": "boolean", "default": false },
 						"auth_calls": { "type": "boolean", "default": true },
-						"realm": { "type": "string", "minLength": 1, "maxLength": 255 },
 						"min_expires": { "type": "integer", "minimum": 30, "maximum": 3600, "default": 60 },
 						"max_expires": { "type": "integer", "minimum": 60, "maximum": 86400, "default": 3600 },
-						"password": { "type": "string", "minLength": 1, "maxLength": 128 },
 						"allow_cidrs": {
 							"type": "array",
 							"uniqueItems": true,
@@ -67,52 +65,6 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 							"type": "array",
 							"uniqueItems": true,
 							"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-						},
-						"extensions": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
-									"auth_username": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"allow_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									},
-									"deny_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									}
-								},
-								"required": [ "extension" ],
-								"additionalProperties": false
-							}
-						},
-						"extension_ranges": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
-									"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
-									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"allow_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									},
-									"deny_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									}
-								},
-								"required": [ "start", "end" ],
-								"additionalProperties": false
-							}
 						}
 					},
 					"additionalProperties": false
@@ -124,6 +76,7 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 	},
 	"not": {
 		"anyOf": [
+			{ "required": [ "tenant_id" ] },
 			{ "required": [ "ocs" ] },
 			{ "required": [ "cluster" ] }
 		]
@@ -135,7 +88,7 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 		},
 		{
 			"properties": { "config_mode": { "enum": [ "local" ] } },
-			"required": [ "tenant_id", "profiles" ]
+			"required": [ "profiles" ]
 		}
 	]
 })";
@@ -143,7 +96,7 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 // IraCallTester dialplan schema (full local media & routing actions, without OCS)
 inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"profiles": {
@@ -163,6 +116,13 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 							"properties": {
 								"destination": { "type": "string", "minLength": 1 },
 								"caller": { "type": "string", "minLength": 1 },
+								"tenant": { "type": "string", "minLength": 2, "maxLength": 50 },
+								"tenants": {
+									"type": "array",
+									"minItems": 1,
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								},
 								"headers": {
 									"type": "object",
 									"minProperties": 1,
@@ -316,6 +276,15 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 									{
 										"type": "object",
 										"properties": {
+											"type": { "type": "string", "enum": ["set_tenant"] },
+											"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 }
+										},
+										"required": ["type", "tenant_id"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
 											"type": { "type": "string", "enum": ["record"] },
 											"format": {
 												"type": "string",
@@ -346,7 +315,7 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 
 inline constexpr const char* C_DummyMakeCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 	  "event_name": {"type": "string", "enum": ["request_make_call"] },
@@ -355,7 +324,7 @@ inline constexpr const char* C_DummyMakeCallSchema = R"(
 			  "call_uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
 			  "gateway": {"type": "string", "minLength": 2, "maxLength": 60},
 			  "campaign": {"type": "string", "minLength": 2, "maxLength": 60},
-			  "tenant_id": {"type": "string" , "minLength": 2, "maxLength": 20},
+			  "tenant_id": {"type": "string" , "minLength": 2, "maxLength": 50},
 			  "to_number": {"type": "string", "minLength": 3, "maxLength": 25},
 			  "from_number": {"type": "string", "maxLength": 25},
 			  "profile_name": {"type": "string", "minLength": 1, "maxLength": 64},
@@ -371,13 +340,14 @@ inline constexpr const char* C_DummyMakeCallSchema = R"(
 
 inline constexpr const char* C_StartLoadTestCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 	  "event_name": {"type": "string", "enum": ["request_start_load_test_call"] },
 	  "event_data": {"type": "object",
 			"properties": {
 			  "test_name": {"type": "string", "minLength": 2, "maxLength": 60},
+			  "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
 			  "gateways": {"type": "string", "minLength": 2, "maxLength": 60},
 			  "to_number_range": {"type": "string",  "pattern": "^[0-9]{10}-[0-9]{10}$"},
 			  "from_number_range": {"type": "string", "pattern": "^[0-9]{10}-[0-9]{10}$"},
@@ -386,7 +356,7 @@ inline constexpr const char* C_StartLoadTestCallSchema = R"(
 			  "call_params": {"type": "object"},
 			  "calls_per_second": {"type": "integer", "minimum": 1, "maximum": 1000}
 			},
-			"required": [ "gateways", "to_number_range","concurrent_calls","calls_per_second","from_number_range", "profile_name", "test_name" ],
+			"required": [ "tenant_id", "gateways", "to_number_range","concurrent_calls","calls_per_second","from_number_range", "profile_name", "test_name" ],
 			"additionalProperties": true
 		}
 	},
@@ -395,7 +365,7 @@ inline constexpr const char* C_StartLoadTestCallSchema = R"(
 
 inline constexpr const char* C_ManageLoadTestCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 	  "event_name": {"type": "string", "enum": ["request_manage_load_test_call"] },

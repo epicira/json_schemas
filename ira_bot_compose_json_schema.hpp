@@ -2,7 +2,7 @@
 
 inline constexpr const char* ConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "wss_certificate_file": {"type": "string"},
@@ -20,7 +20,7 @@ inline constexpr const char* ConfFileSchema = R"(
 
 inline constexpr const char* IraRequestSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "pattern": "^request_" },

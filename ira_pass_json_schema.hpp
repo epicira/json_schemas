@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_IraPassSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"node_license": {"type": "boolean", "enum" : [true,false] },

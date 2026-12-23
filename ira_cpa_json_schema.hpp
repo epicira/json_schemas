@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_SetCpaConfigSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"config_name": {"type": "string" },
@@ -36,7 +36,7 @@ inline constexpr const char* C_SetCpaConfigSchema = R"(
 
 inline constexpr const char* C_SelectConfigSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "request_name": {"type": "string", "enum":["AMD","amd","set_cpa_params"]},
@@ -51,7 +51,7 @@ inline constexpr const char* C_SelectConfigSchema = R"(
 
 inline constexpr const char* C_DeleteCpaConfigSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "config_name": {"type": "string" },
@@ -62,7 +62,7 @@ inline constexpr const char* C_DeleteCpaConfigSchema = R"(
 
 inline constexpr const char* C_IraRequestSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "pattern": "^request_" },
@@ -73,7 +73,7 @@ inline constexpr const char* C_IraRequestSchema = R"(
 
 inline constexpr const char* C_ConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "use_self_signed_certificate": {"type": "boolean", "enum" : [true,false] },
@@ -131,7 +131,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 
 inline constexpr const char* C_TesterConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"test_file_dir": {"type": "string", "minLength": 2},
@@ -178,7 +178,7 @@ inline constexpr const char* C_TesterConfFileSchema = R"(
 
 inline constexpr const char* C_StartLoadTestSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"tenant_id": {"type": "string"},
@@ -193,7 +193,7 @@ inline constexpr const char* C_StartLoadTestSchema = R"(
 
 inline constexpr const char* C_StartRegressionTestSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"tenant_id": {"type": "string"},

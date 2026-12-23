@@ -4,7 +4,7 @@
 // Standalone schema for IraSwitch Swarm dedicated cluster interconnect configuration.
 inline constexpr const char* C_ClusterConfigSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"enable": { "type": "boolean", "default": false },
@@ -34,17 +34,17 @@ inline constexpr const char* C_ClusterConfigSchema = R"(
 		"peer_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 300, "default": 35 }
 	},
 	"additionalProperties": false,
-	"allOf": [
+	"anyOf": [
 		{
-			"if": {
+			"not": {
 				"properties": {
-					"enable": { "const": true },
-					"transport": { "const": "tls" }
+					"enable": { "enum": [true] },
+					"transport": { "enum": ["tls"] }
 				},
 				"required": ["enable", "transport"]
-			},
-			"then": { "required": ["tls_cert_dir"] }
-		}
+			}
+		},
+		{ "required": ["tls_cert_dir"] }
 	]
 })";
 
@@ -55,7 +55,7 @@ inline constexpr const char* C_ClusterConfigSchema = R"(
 // SIPREC SRS (Session Recording Server) is intentionally not part of IraSwitch.
 inline constexpr const char* C_SwitchConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 	  "config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
@@ -64,7 +64,7 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 	  "allow_cached_fallback": {"type": "boolean", "default": true},
 	  "central_fetch_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120, "default": 15},
 	  "central_retry_interval_seconds": {"type": "integer", "minimum": 1, "maximum": 300, "default": 5},
-	  "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
+	  "tenants_dir": {"type": "string", "minLength": 1, "maxLength": 300},
 	  "eventlog_level": {"type": "string", "enum" : ["debug", "info", "warn", "err", "critical","trace","off"], "default": "off"},
 	  "eventlog_max_size_mb": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
 	  "eventlog_max_files": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
@@ -105,17 +105,17 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 			"peer_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 300, "default": 35 }
 		},
 		"additionalProperties": false,
-		"allOf": [
+		"anyOf": [
 			{
-				"if": {
+				"not": {
 					"properties": {
-						"enable": { "const": true },
-						"transport": { "const": "tls" }
+						"enable": { "enum": [true] },
+						"transport": { "enum": ["tls"] }
 					},
 					"required": ["enable", "transport"]
-				},
-				"then": { "required": ["tls_cert_dir"] }
-			}
+				}
+			},
+			{ "required": ["tls_cert_dir"] }
 		]
 	  },
 	  "ocs": {
@@ -190,11 +190,9 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 			}
 		},
 		"additionalProperties": false,
-		"allOf": [
-			{
-				"if": { "properties": { "enable": { "const": true } }, "required": ["enable"] },
-				"then": { "required": ["url"] }
-			}
+		"anyOf": [
+			{ "not": { "properties": { "enable": { "enum": [true] } }, "required": ["enable"] } },
+			{ "required": ["url"] }
 		]
 	  },
 	  "profiles": {
@@ -227,10 +225,8 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 					"properties": {
 						"enable": { "type": "boolean", "default": false },
 						"auth_calls": { "type": "boolean", "default": true },
-						"realm": { "type": "string", "minLength": 1, "maxLength": 255 },
 						"min_expires": { "type": "integer", "minimum": 30, "maximum": 3600, "default": 60 },
 						"max_expires": { "type": "integer", "minimum": 60, "maximum": 86400, "default": 3600 },
-						"password": { "type": "string", "minLength": 1, "maxLength": 128 },
 						"allow_cidrs": {
 							"type": "array",
 							"uniqueItems": true,
@@ -240,52 +236,6 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 							"type": "array",
 							"uniqueItems": true,
 							"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-						},
-						"extensions": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
-									"auth_username": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"allow_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									},
-									"deny_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									}
-								},
-								"required": [ "extension" ],
-								"additionalProperties": false
-							}
-						},
-						"extension_ranges": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
-									"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
-									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"allow_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									},
-									"deny_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									}
-								},
-								"required": [ "start", "end" ],
-								"additionalProperties": false
-							}
 						}
 					},
 					"additionalProperties": false
@@ -295,6 +245,9 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 		}
 	  }
 	},
+	"not": {
+		"required": [ "tenant_id" ]
+	},
 	"oneOf": [
 		{
 			"properties": { "config_mode": { "enum": [ "central" ] } },
@@ -302,7 +255,7 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 		},
 		{
 			"properties": { "config_mode": { "enum": [ "local" ] } },
-			"required": [ "tenant_id", "profiles" ]
+			"required": [ "profiles" ]
 		}
 	]
 })";

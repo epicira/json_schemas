@@ -3,7 +3,7 @@
 
 inline constexpr const char* G_ConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 	"model_directory": {"type": "string", "minLength": 2, "default": "/usr/local/epi/conf/models"},

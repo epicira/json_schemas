@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_ConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 	  "config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
@@ -11,7 +11,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 	  "allow_cached_fallback": {"type": "boolean", "default": true},
 	  "central_fetch_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120, "default": 15},
 	  "central_retry_interval_seconds": {"type": "integer", "minimum": 1, "maximum": 300, "default": 5},
-	  "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
+	  "tenants_dir": {"type": "string", "minLength": 1, "maxLength": 300},
 	  "eventlog_level": {"type": "string", "enum" : ["debug", "info", "warn", "err", "critical","trace","off"], "default": "off"},
 	  "eventlog_max_size_mb": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
 	  "eventlog_max_files": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
@@ -94,11 +94,9 @@ inline constexpr const char* C_ConfFileSchema = R"(
 			}
 		},
 		"additionalProperties": false,
-		"allOf": [
-			{
-				"if": { "properties": { "enable": { "const": true } }, "required": ["enable"] },
-				"then": { "required": ["url"] }
-			}
+		"anyOf": [
+			{ "not": { "properties": { "enable": { "enum": [true] } }, "required": ["enable"] } },
+			{ "required": ["url"] }
 		]
 	  },
 	  "profiles": {
@@ -131,10 +129,8 @@ inline constexpr const char* C_ConfFileSchema = R"(
 					"properties": {
 						"enable": { "type": "boolean", "default": false },
 						"auth_calls": { "type": "boolean", "default": true },
-						"realm": { "type": "string", "minLength": 1, "maxLength": 255 },
 						"min_expires": { "type": "integer", "minimum": 30, "maximum": 3600, "default": 60 },
 						"max_expires": { "type": "integer", "minimum": 60, "maximum": 86400, "default": 3600 },
-						"password": { "type": "string", "minLength": 1, "maxLength": 128 },
 						"allow_cidrs": {
 							"type": "array",
 							"uniqueItems": true,
@@ -144,52 +140,6 @@ inline constexpr const char* C_ConfFileSchema = R"(
 							"type": "array",
 							"uniqueItems": true,
 							"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-						},
-						"extensions": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
-									"auth_username": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"allow_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									},
-									"deny_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									}
-								},
-								"required": [ "extension" ],
-								"additionalProperties": false
-							}
-						},
-						"extension_ranges": {
-							"type": "array",
-							"items": {
-								"type": "object",
-								"properties": {
-									"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
-									"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
-									"password": { "type": "string", "minLength": 1, "maxLength": 128 },
-									"allow_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									},
-									"deny_cidrs": {
-										"type": "array",
-										"uniqueItems": true,
-										"items": { "type": "string", "minLength": 2, "maxLength": 50 }
-									}
-								},
-								"required": [ "start", "end" ],
-								"additionalProperties": false
-							}
 						}
 					},
 					"additionalProperties": false
@@ -200,7 +150,10 @@ inline constexpr const char* C_ConfFileSchema = R"(
 	  }
 	},
 	"not": {
-		"required": [ "cluster" ]
+		"anyOf": [
+			{ "required": [ "tenant_id" ] },
+			{ "required": [ "cluster" ] }
+		]
 	},
 	"oneOf": [
 		{
@@ -209,7 +162,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 		},
 		{
 			"properties": { "config_mode": { "enum": [ "local" ] } },
-			"required": [ "tenant_id", "profiles" ]
+			"required": [ "profiles" ]
 		}
 	]
 })";
@@ -222,30 +175,10 @@ inline constexpr const char* C_ProfileExample = R"(
   "phone_registration": {
     "enable": true,
     "auth_calls": true,
-    "realm": "ira.local",
     "min_expires": 60,
     "max_expires": 3600,
-    "password": "defaultProfilePassword",
     "allow_cidrs": ["10.0.0.0/8", "192.168.0.0/16"],
-    "deny_cidrs": ["192.168.100.0/24"],
-    "extension_ranges": [
-      {
-        "start": "1000",
-        "end": "1099",
-        "password": "rangePassword",
-        "allow_cidrs": ["10.10.0.0/16"]
-      }
-    ],
-    "extensions": [
-      {
-        "extension": "1001",
-        "password": "ext1001Password",
-        "deny_cidrs": ["10.10.5.50/32"]
-      },
-      {
-        "extension": "2001"
-      }
-    ]
+    "deny_cidrs": ["192.168.100.0/24"]
   }
 }
 )";
@@ -253,11 +186,12 @@ inline constexpr const char* C_ProfileExample = R"(
 // One file per gateway, e.g. <gateway_dir>/carrier_a.json
 inline constexpr const char* C_GatewaySchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"name":            {"type": "string", "minLength": 1, "maxLength": 64},
 		"enable":          {"type": "boolean", "default": true},
+		"tenant_id":       {"type": "string", "minLength": 2, "maxLength": 50},
 		"register":        {"type": "boolean", "default": false},
 		"accept_register":      {"type": "boolean", "default": false},
 		"register_required": {"type": "boolean", "default": false},
@@ -287,16 +221,20 @@ inline constexpr const char* C_GatewaySchema = R"(
 	"additionalProperties": false,
 	"allOf": [
 		{
-			"if":   { "properties": { "register": { "const": true } }, "required": ["register"] },
-			"then": { "required": ["username", "password"] }
+			"anyOf": [
+				{ "not": { "properties": { "register": { "enum": [true] } }, "required": ["register"] } },
+				{ "required": ["username", "password"] }
+			]
 		},
 		{
-			"if":   { "properties": { "accept_register": { "const": true } }, "required": ["accept_register"] },
-			"then": { "required": ["username", "password"] }
+			"anyOf": [
+				{ "not": { "properties": { "accept_register": { "enum": [true] } }, "required": ["accept_register"] } },
+				{ "required": ["username", "password"] }
+			]
 		}
 	],
 	"not": {
-		"properties": { "register": { "const": true }, "accept_register": { "const": true } },
+		"properties": { "register": { "enum": [true] }, "accept_register": { "enum": [true] } },
 		"required": ["register", "accept_register"]
 	}
 })";
@@ -304,7 +242,7 @@ inline constexpr const char* C_GatewaySchema = R"(
 // Full dialplan schema (all actions including route) for VoIP applications
 inline constexpr const char* C_DialPlanSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"profiles": {
@@ -324,6 +262,13 @@ inline constexpr const char* C_DialPlanSchema = R"(
 							"properties": {
 								"destination": { "type": "string", "minLength": 1 },
 								"caller": { "type": "string", "minLength": 1 },
+								"tenant": { "type": "string", "minLength": 2, "maxLength": 50 },
+								"tenants": {
+									"type": "array",
+									"minItems": 1,
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								},
 								"headers": {
 									"type": "object",
 									"minProperties": 1,
@@ -472,6 +417,15 @@ inline constexpr const char* C_DialPlanSchema = R"(
 											"params": { "type": "object" }
 										},
 										"required": ["type", "params"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"type": { "type": "string", "enum": ["set_tenant"] },
+											"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 }
+										},
+										"required": ["type", "tenant_id"],
 										"additionalProperties": false
 									},
 									{
@@ -634,10 +588,10 @@ inline constexpr const char* C_DialPlanExample = R"(
 
 inline constexpr const char* C_ReloadRoutesSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
-	  "event_name": {"type": "string", "const": "request_reload_routes"},
+	  "event_name": {"type": "string", "enum": ["request_reload_routes"]},
 	  "event_data": {
 		"type": "object"
 	  }
@@ -648,10 +602,10 @@ inline constexpr const char* C_ReloadRoutesSchema = R"(
 
 inline constexpr const char* C_ReloadGatewaySchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
-	  "event_name": {"type": "string", "const": "request_reload_gateway"},
+	  "event_name": {"type": "string", "enum": ["request_reload_gateway"]},
 	  "event_data": {
 		"type": "object",
 		"properties": {
@@ -666,16 +620,135 @@ inline constexpr const char* C_ReloadGatewaySchema = R"(
 
 inline constexpr const char* C_ReloadProfileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
-	  "event_name": {"type": "string", "const": "request_reload_profile"},
+	  "event_name": {"type": "string", "enum": ["request_reload_profile"]},
 	  "event_data": {
 		"type": "object",
 		"properties": {
 		  "profile_name": {"type": "string", "minLength": 1, "maxLength": 64}
 		},
 		"required": ["profile_name"]
+	  }
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+// One file per tenant, e.g. <tenants_dir>/tenant_a.json or <tenants_dir>/default.json
+inline constexpr const char* C_TenantSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"type": "object",
+	"properties": {
+		"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+		"enable": { "type": "boolean", "default": true },
+		"is_default": { "type": "boolean", "default": false },
+		"domains": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": { "type": "string", "minLength": 1, "maxLength": 255 }
+		},
+		"tls_cert_dir": { "type": "string", "minLength": 2, "maxLength": 200 },
+		"tls_password": { "type": "string", "minLength": 1, "maxLength": 100 },
+		"tls_certs": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"domain": { "type": "string", "minLength": 1, "maxLength": 255 },
+					"tls_cert_dir": { "type": "string", "minLength": 2, "maxLength": 200 },
+					"tls_password": { "type": "string", "minLength": 1, "maxLength": 100 }
+				},
+				"required": [ "domain", "tls_cert_dir" ],
+				"additionalProperties": false
+			}
+		},
+		"profiles": {
+			"type": "object",
+			"additionalProperties": {
+				"type": "object",
+				"properties": {
+					"auth_calls": { "type": "boolean" },
+					"password": { "type": "string", "minLength": 1, "maxLength": 128 },
+					"allow_cidrs": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+					},
+					"deny_cidrs": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+					},
+					"extensions": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"auth_username": { "type": "string", "minLength": 1, "maxLength": 128 },
+								"password": { "type": "string", "minLength": 1, "maxLength": 128 },
+								"allow_cidrs": {
+									"type": "array",
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								},
+								"deny_cidrs": {
+									"type": "array",
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								}
+							},
+							"required": [ "extension" ],
+							"additionalProperties": false
+						}
+					},
+					"extension_ranges": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+								"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+								"password": { "type": "string", "minLength": 1, "maxLength": 128 },
+								"allow_cidrs": {
+									"type": "array",
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								},
+								"deny_cidrs": {
+									"type": "array",
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								}
+							},
+							"required": [ "start", "end" ],
+							"additionalProperties": false
+						}
+					}
+				},
+				"additionalProperties": false
+			}
+		}
+	},
+	"required": [ "tenant_id" ],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_ReloadTenantSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"type": "object",
+	"properties": {
+	  "event_name": {"type": "string", "enum": ["request_reload_tenant"]},
+	  "event_data": {
+		"type": "object",
+		"properties": {
+		  "tenant_id": {"type": "string", "minLength": 2, "maxLength": 50}
+		},
+		"required": ["tenant_id"]
 	  }
 	},
 	"required": ["event_name", "event_data"],

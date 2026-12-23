@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_TapConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
@@ -11,7 +11,7 @@ inline constexpr const char* C_TapConfFileSchema = R"(
 		"allow_cached_fallback": {"type": "boolean", "default": true},
 		"central_fetch_timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120, "default": 15},
 		"central_retry_interval_seconds": {"type": "integer", "minimum": 1, "maximum": 300, "default": 5},
-		"tenant_id": {"type": "string", "minLength": 2, "maxLength": 50},
+		"tenants_dir": {"type": "string", "minLength": 1, "maxLength": 300},
 		"eventlog_level": {"type": "string", "enum": ["debug", "info", "warn", "err", "critical", "trace", "off"], "default": "off"},
 		"eventlog_max_size_mb": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 50},
 		"eventlog_max_files": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
@@ -63,6 +63,7 @@ inline constexpr const char* C_TapConfFileSchema = R"(
 	},
 	"not": {
 		"anyOf": [
+			{"required": ["tenant_id"]},
 			{"required": ["gateway_dir"]},
 			{"required": ["routing_rules_filename"]},
 			{"required": ["cluster"]}
@@ -75,7 +76,7 @@ inline constexpr const char* C_TapConfFileSchema = R"(
 		},
 		{
 			"properties": { "config_mode": { "enum": ["local"] } },
-			"required": ["tenant_id", "recording_dir", "profiles"]
+			"required": ["recording_dir", "profiles"]
 		}
 	]
 })";

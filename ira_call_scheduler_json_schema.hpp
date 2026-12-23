@@ -5,7 +5,7 @@ namespace sched
 
 inline constexpr const char* C_ConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "dialer_app": {"type": "string", "minLength": 2},
@@ -23,7 +23,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 
 inline constexpr const char* C_QueueCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_queue_call","request_make_call_now"] },
@@ -52,7 +52,7 @@ inline constexpr const char* C_QueueCallSchema = R"(
 
 inline constexpr const char* C_CreateNumberMaskSessionSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_create_number_mask_session"] },
@@ -71,7 +71,7 @@ inline constexpr const char* C_CreateNumberMaskSessionSchema = R"(
 
 inline constexpr const char* C_NumberMaskSessionSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_delete_number_mask_session","request_lookup_number_mask_session"] },
@@ -88,7 +88,7 @@ inline constexpr const char* C_NumberMaskSessionSchema = R"(
 
 inline constexpr const char* C_UpdateNumberMaskParticipantSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_update_number_mask_participant"] },
@@ -106,7 +106,7 @@ inline constexpr const char* C_UpdateNumberMaskParticipantSchema = R"(
 
 inline constexpr const char* C_QueryNumberMaskCallsSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_query_number_mask_calls"] },
@@ -122,7 +122,7 @@ inline constexpr const char* C_QueryNumberMaskCallsSchema = R"(
 
 inline constexpr const char* C_AddSipGatewaySchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_add_sip_gateway"] },
@@ -150,7 +150,7 @@ inline constexpr const char* C_AddSipGatewaySchema = R"(
 
 inline constexpr const char* C_GetSipGatewayListSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_sip_gateway_list"] },
@@ -166,7 +166,7 @@ inline constexpr const char* C_GetSipGatewayListSchema = R"(
 
 inline constexpr const char* C_ManageSipGatewaySchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_manage_sip_gateway"] },
@@ -186,7 +186,7 @@ inline constexpr const char* C_ManageSipGatewaySchema = R"(
 
 inline constexpr const char* C_AddCampaignSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_add_campaign"] },
@@ -215,7 +215,7 @@ inline constexpr const char* C_AddCampaignSchema = R"(
 
 inline constexpr const char* C_ManageCampaignSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_manage_campaign"] },
@@ -236,7 +236,7 @@ inline constexpr const char* C_ManageCampaignSchema = R"(
 
 inline constexpr const char* C_DeleteCampaignSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_delete_campaign"] },
@@ -253,7 +253,7 @@ inline constexpr const char* C_DeleteCampaignSchema = R"(
 
 inline constexpr const char* C_InstanceActivationSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_deactivate_instance","request_activate_instance","request_get_instance_data"] },
@@ -272,7 +272,7 @@ inline constexpr const char* C_InstanceActivationSchema = R"(
 
 inline constexpr const char* C_IraGetCampaignStatsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["get_campaign_stats"] },
@@ -289,7 +289,7 @@ inline constexpr const char* C_IraGetCampaignStatsSchema = R"(
 
 inline constexpr const char* C_IraGetCampaignSizeSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["get_campaign_size"] },
@@ -306,7 +306,7 @@ inline constexpr const char* C_IraGetCampaignSizeSchema = R"(
 
 inline constexpr const char* C_IraSetCampaignParamsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["set_campaign_params"] },
@@ -328,7 +328,7 @@ inline constexpr const char* C_IraSetCampaignParamsSchema = R"(
 
 inline constexpr const char* C_IraGetCampaignParamsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["get_campaign_params"] }
@@ -338,7 +338,7 @@ inline constexpr const char* C_IraGetCampaignParamsSchema = R"(
 
 inline constexpr const char* C_IraRemoveCallsFromCampaignSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["remove_calls_from_campaign"] },
@@ -355,7 +355,7 @@ inline constexpr const char* C_IraRemoveCallsFromCampaignSchema = R"(
 
 inline constexpr const char* C_IraDialPredictiveSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["request_predictive_dial"] },
@@ -373,7 +373,7 @@ inline constexpr const char* C_IraDialPredictiveSchema = R"(
 
 inline constexpr const char* C_IraDialProgressiveSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["request_progressive_dial"] },

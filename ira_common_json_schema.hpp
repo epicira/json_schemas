@@ -5,7 +5,7 @@ namespace ira
 
 inline constexpr const char* C_BasicConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 	"cluster_id": {"type": "string", "minLength": 2, "maxLength": 30},
@@ -39,7 +39,7 @@ inline constexpr const char* C_BasicConfFileSchema = R"(
 
 inline constexpr const char* C_NatsConfFileSchema = R"(
 {
-"$schema": "http://json-schema.org/draft-07/schema#",
+"$schema": "http://json-schema.org/draft-04/schema#",
 "type": "object",
 "properties": {
 	"nats_url": {"type": "string", "minLength": 5},

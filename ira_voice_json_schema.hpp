@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_ConfFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
     "fs_event_log": {"type": "string", "enum": ["none","call_events","all_events"], "default": "none", "description": "Call event logging level, use only for development or testing"},
@@ -28,7 +28,7 @@ namespace iravoice
 
 inline constexpr const char* C_WebSocketEventSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "utc_time": {"type": "integer"},
@@ -42,7 +42,7 @@ inline constexpr const char* C_WebSocketEventSchema = R"(
 
 inline constexpr const char* C_MakeCallSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["request_make_call"] },
@@ -69,7 +69,7 @@ inline constexpr const char* C_MakeCallSchema = R"(
 
 inline constexpr const char* C_MakeExtensionCallSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["request_make_extension_call"] },
@@ -93,7 +93,7 @@ inline constexpr const char* C_MakeExtensionCallSchema = R"(
 
 inline constexpr const char* C_BridgeCallsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
       "event_name": {"type": "string", "enum": ["request_bridge_calls"] },
@@ -110,7 +110,7 @@ inline constexpr const char* C_BridgeCallsSchema = R"(
 
 inline constexpr const char* C_IraConfActionSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_mute_confcall","request_unmute_confcall","request_deaf_confcall","request_undeaf_confcall","request_park_confcall"] },
@@ -126,7 +126,7 @@ inline constexpr const char* C_IraConfActionSchema = R"(
 
 inline constexpr const char* C_IraAddToConfSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -148,7 +148,7 @@ inline constexpr const char* C_IraAddToConfSchema = R"(
 
 inline constexpr const char* C_IraCheckConfExistsSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_check_conf_exists"] },
@@ -163,7 +163,7 @@ inline constexpr const char* C_IraCheckConfExistsSchema = R"(
 
 inline constexpr const char* C_SimpleCallActionSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_drop_call","request_pause_play","request_clear_play","request_resume_play","request_stop_stream","request_stop_record","request_stop_play"] },
@@ -179,7 +179,7 @@ inline constexpr const char* C_SimpleCallActionSchema = R"(
 
 inline constexpr const char* C_RecordActionSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_start_record"] },
@@ -199,7 +199,7 @@ inline constexpr const char* C_RecordActionSchema = R"(
 
 inline constexpr const char* C_RecordSiprecSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_start_siprec_record"] },
@@ -219,7 +219,7 @@ inline constexpr const char* C_RecordSiprecSchema = R"(
 
 inline constexpr const char* C_StopRecordActionSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$schema": "http://json-schema.org/draft-04/schema#",
 	"type": "object",
 	"properties": {
 		"event_name": {"type": "string", "enum": ["request_stop_record"] },
@@ -236,7 +236,7 @@ inline constexpr const char* C_StopRecordActionSchema = R"(
 
 inline constexpr const char* C_SetChannelVarsActionSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "event_name": {"type": "string","enum": ["request_set_channel_vars"]},
@@ -253,7 +253,7 @@ inline constexpr const char* C_SetChannelVarsActionSchema = R"(
 
 inline constexpr const char* C_StartStreamingSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "event_name": {"type": "string","enum": ["request_start_stream"]},
@@ -312,7 +312,7 @@ inline constexpr const char* C_StartStreamingSchema = R"(
 
 inline constexpr const char* C_TransferCallSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "event_name": {"type": "string","enum": ["request_transfer_call"]},
@@ -330,7 +330,7 @@ inline constexpr const char* C_TransferCallSchema = R"(
 
 inline constexpr const char* C_PlayUrlSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "event_name": {"type": "string","enum": ["request_play_url"]},
@@ -347,7 +347,7 @@ inline constexpr const char* C_PlayUrlSchema = R"(
 
 inline constexpr const char* C_PlayFileSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
         "event_name": {"type": "string","enum": ["request_play_file"]},
@@ -364,7 +364,7 @@ inline constexpr const char* C_PlayFileSchema = R"(
 
 inline constexpr const char* C_SnoopOnCallSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 			"event_name": {"type": "string","enum": ["request_snoop_on_call"]},
@@ -382,7 +382,7 @@ inline constexpr const char* C_SnoopOnCallSchema = R"(
 
 inline constexpr const char* C_SelectSipFieldsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"event_name": {"type": "string","enum": ["request_select_sip_fields"]},
@@ -410,7 +410,7 @@ inline constexpr const char* C_SelectSipFieldsSchema = R"(
 
 inline constexpr const char* C_DeleteSipFieldsSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 		"event_name": {"type": "string","enum": ["request_delete_sip_fields"]},
@@ -437,7 +437,7 @@ inline constexpr const char* C_DeleteSipFieldsSchema = R"(
 
 inline constexpr const char* C_InstanceActivationSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 			"event_name": {"type": "string","enum": ["request_activation"]},
@@ -453,7 +453,7 @@ inline constexpr const char* C_InstanceActivationSchema = R"(
 
 inline constexpr const char* C_SendDtmfSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": 
     {
@@ -474,7 +474,7 @@ inline constexpr const char* C_SendDtmfSchema = R"(
 
 inline constexpr const char* C_FsReloadXmlSchema = R"(
 {
-    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$schema": "http://json-schema.org/draft-04/schema#",
     "type": "object",
     "properties": {
 			"event_name": {"type": "string","enum": ["request_reload_xml"]}
