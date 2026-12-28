@@ -542,6 +542,7 @@ inline constexpr const char* C_ProvisionUpsertRuleReqSchema = R"(
 				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
 				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"rule_name": { "type": "string", "minLength": 1, "maxLength": 128 },
 				"rule_order": { "type": "integer", "minimum": 0, "default": 100 },
@@ -578,6 +579,7 @@ inline constexpr const char* C_ProvisionDeleteRuleReqSchema = R"(
 				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
 				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"rule_name": { "type": "string", "minLength": 1, "maxLength": 128 },
 				"actor": { "type": "string", "maxLength": 128 },
@@ -611,6 +613,7 @@ inline constexpr const char* C_ProvisionListRulesReqSchema = R"(
 				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "maxLength": 50 },
 				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"reply_subject": { "type": "string", "minLength": 2 }
 			},

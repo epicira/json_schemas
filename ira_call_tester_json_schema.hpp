@@ -116,12 +116,12 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 							"properties": {
 								"destination": { "type": "string", "minLength": 1 },
 								"caller": { "type": "string", "minLength": 1 },
-								"tenant": { "type": "string", "minLength": 2, "maxLength": 50 },
-								"tenants": {
+								"gateway": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"gateways": {
 									"type": "array",
 									"minItems": 1,
 									"uniqueItems": true,
-									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+									"items": { "type": "string", "minLength": 1, "maxLength": 64 }
 								},
 								"headers": {
 									"type": "object",
@@ -271,15 +271,6 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 											"params": { "type": "object" }
 										},
 										"required": ["type", "params"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["set_tenant"] },
-											"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 }
-										},
-										"required": ["type", "tenant_id"],
 										"additionalProperties": false
 									},
 									{

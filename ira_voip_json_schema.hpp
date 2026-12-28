@@ -239,7 +239,124 @@ inline constexpr const char* C_GatewaySchema = R"(
 	}
 })";
 
-// Full dialplan schema (all actions including route) for VoIP applications
+// Stage 1 main dialplan schema: used ONLY when tenant_id is not yet known (e.g. shared inbound gateways).
+// Matches destination, caller, source gateway(s), and SIP headers to assign tenant_id or reject early.
+inline constexpr const char* C_MainDialPlanSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-04/schema#",
+	"type": "object",
+	"properties": {
+		"profiles": {
+			"type": "object",
+			"minProperties": 1,
+			"additionalProperties": {
+				"type": "array",
+				"minItems": 1,
+				"items": {
+					"type": "object",
+					"properties": {
+						"name": { "type": "string", "minLength": 1 },
+						"enabled": { "type": "boolean", "default": true },
+						"direction": { "type": "string", "enum": ["inbound"], "default": "inbound" },
+						"match": {
+							"type": "object",
+							"properties": {
+								"destination": { "type": "string", "minLength": 1 },
+								"caller": { "type": "string", "minLength": 1 },
+								"gateway": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"gateways": {
+									"type": "array",
+									"minItems": 1,
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+								},
+								"headers": {
+									"type": "object",
+									"minProperties": 1,
+									"additionalProperties": { "type": "string", "minLength": 1 }
+								}
+							},
+							"minProperties": 1,
+							"additionalProperties": false
+						},
+						"actions": {
+							"type": "array",
+							"minItems": 1,
+							"maxItems": 1,
+							"items": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"type": { "type": "string", "enum": ["set_tenant"] },
+											"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 }
+										},
+										"required": ["type", "tenant_id"],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"type": { "type": "string", "enum": ["reject"] },
+											"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 }
+										},
+										"required": ["type"],
+										"additionalProperties": false
+									}
+								]
+							}
+						}
+					},
+					"required": ["name", "match", "actions"],
+					"additionalProperties": false
+				}
+			}
+		}
+	},
+	"required": ["profiles"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_MainDialPlanExample = R"(
+{
+	"profiles": {
+		"external": [
+			{
+				"name": "did_to_acme",
+				"enabled": true,
+				"match": {
+					"gateways": ["carrier_a"],
+					"destination": "^1800555\\d{4}$"
+				},
+				"actions": [
+					{ "type": "set_tenant", "tenant_id": "acme" }
+				]
+			},
+			{
+				"name": "header_to_beta",
+				"enabled": true,
+				"match": {
+					"headers": { "X-Customer-Code": "^BETA-" }
+				},
+				"actions": [
+					{ "type": "set_tenant", "tenant_id": "beta" }
+				]
+			},
+			{
+				"name": "block_premium_numbers",
+				"enabled": true,
+				"match": {
+					"destination": "^900\\d+$"
+				},
+				"actions": [
+					{ "type": "reject", "code": 403 }
+				]
+			}
+		]
+	}
+})";
+
+// Stage 2 per-tenant full dialplan schema (all actions including route; no match.tenant or set_tenant)
 inline constexpr const char* C_DialPlanSchema = R"(
 {
 	"$schema": "http://json-schema.org/draft-04/schema#",
@@ -262,12 +379,12 @@ inline constexpr const char* C_DialPlanSchema = R"(
 							"properties": {
 								"destination": { "type": "string", "minLength": 1 },
 								"caller": { "type": "string", "minLength": 1 },
-								"tenant": { "type": "string", "minLength": 2, "maxLength": 50 },
-								"tenants": {
+								"gateway": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"gateways": {
 									"type": "array",
 									"minItems": 1,
 									"uniqueItems": true,
-									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+									"items": { "type": "string", "minLength": 1, "maxLength": 64 }
 								},
 								"headers": {
 									"type": "object",
@@ -417,15 +534,6 @@ inline constexpr const char* C_DialPlanSchema = R"(
 											"params": { "type": "object" }
 										},
 										"required": ["type", "params"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["set_tenant"] },
-											"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 }
-										},
-										"required": ["type", "tenant_id"],
 										"additionalProperties": false
 									},
 									{
@@ -593,7 +701,11 @@ inline constexpr const char* C_ReloadRoutesSchema = R"(
 	"properties": {
 	  "event_name": {"type": "string", "enum": ["request_reload_routes"]},
 	  "event_data": {
-		"type": "object"
+		"type": "object",
+		"properties": {
+		  "tenant_id": {"type": "string", "minLength": 1, "maxLength": 50}
+		},
+		"additionalProperties": false
 	  }
 	},
 	"required": ["event_name", "event_data"],
@@ -636,7 +748,9 @@ inline constexpr const char* C_ReloadProfileSchema = R"(
 	"additionalProperties": false
 })";
 
-// One file per tenant, e.g. <tenants_dir>/tenant_a.json or <tenants_dir>/default.json
+// One directory per tenant: <tenants_dir>/<tenant_id>/<tenant_id>_acl_ext.json
+// (and optional <tenants_dir>/<tenant_id>/<app>_rules.json for Stage 2 dialplan rules).
+// In central snapshots, Stage 2 rules are embedded as tenants[i].routes.
 inline constexpr const char* C_TenantSchema = R"(
 {
 	"$schema": "http://json-schema.org/draft-04/schema#",
@@ -644,12 +758,12 @@ inline constexpr const char* C_TenantSchema = R"(
 	"properties": {
 		"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
 		"enable": { "type": "boolean", "default": true },
-		"is_default": { "type": "boolean", "default": false },
 		"domains": {
 			"type": "array",
 			"uniqueItems": true,
 			"items": { "type": "string", "minLength": 1, "maxLength": 255 }
 		},
+		"routes": { "type": "object" },
 		"tls_cert_dir": { "type": "string", "minLength": 2, "maxLength": 200 },
 		"tls_password": { "type": "string", "minLength": 1, "maxLength": 100 },
 		"tls_certs": {
