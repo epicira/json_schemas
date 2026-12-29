@@ -6,12 +6,14 @@ inline constexpr const char *C_AddAgentSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_add_agent"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "id": {"type": "string"},
-                "extension": {"type": "string", "minLength": 1}
+                "extension": {"type": "string", "minLength": 1},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "extension"]
@@ -26,12 +28,14 @@ inline constexpr const char *C_UpdateAgentSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_update_agent"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "id": {"type": "string"},
-                "extension": {"type": "string", "minLength": 1}
+                "extension": {"type": "string", "minLength": 1},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "minProperties": 3,
@@ -47,11 +51,13 @@ inline constexpr const char *C_DeleteAgentSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_delete_agent"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
-                "id": {"type": "string"}
+                "id": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "id"]
@@ -85,6 +91,7 @@ inline constexpr const char *C_AddQueueSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_add_queue"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
@@ -101,7 +108,8 @@ inline constexpr const char *C_AddQueueSchema = R"({
                 "agent_hold_music": {"type": "string"},
                 "open_message": {"type": "string"},
                 "close_message": {"type": "string"},
-                "whisper_tone": {"type": "string"}
+                "whisper_tone": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": [
@@ -119,6 +127,7 @@ inline constexpr const char *C_UpdateQueueSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_update_queue"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
@@ -135,7 +144,8 @@ inline constexpr const char *C_UpdateQueueSchema = R"({
                 "agent_hold_music": {"type": "string"},
                 "open_message": {"type": "string"},
                 "close_message": {"type": "string"},
-                "whisper_tone": {"type": "string"}
+                "whisper_tone": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "minProperties": 3,
@@ -151,11 +161,13 @@ inline constexpr const char *C_DeleteQueueSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_delete_queue"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
-                "id": {"type": "string"}
+                "id": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "id"]
@@ -188,13 +200,15 @@ inline constexpr const char *C_AddAgentQueueMapSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_add_agent_queue_map"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "agent_id": {"type": "string"},
                 "queue_id": {"type": "string"},
-                "skill_level": {"type": "integer", "minimum": 1, "maximum": 5}
+                "skill_level": {"type": "integer", "minimum": 1, "maximum": 5},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "agent_id", "queue_id", "skill_level"]
@@ -209,13 +223,15 @@ inline constexpr const char *C_UpdateAgentQueueMapSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_update_agent_queue_map"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "agent_id": {"type": "string"},
                 "queue_id": {"type": "string"},
-                "skill_level": {"type": "integer", "minimum": 1, "maximum": 5}
+                "skill_level": {"type": "integer", "minimum": 1, "maximum": 5},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "agent_id", "queue_id", "skill_level"]
@@ -230,12 +246,14 @@ inline constexpr const char *C_DeleteAgentQueueMapSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_delete_agent_queue_map"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "agent_id": {"type": "string"},
-                "queue_id": {"type": "string"}
+                "queue_id": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "agent_id", "queue_id"]
@@ -268,13 +286,15 @@ inline constexpr const char *C_AddAgentBreakStateSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_add_agent_break_state"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "id": {"type": "string"},
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "name": {"type": "string", "minLength": 1},
-                "type": {"type": "string", "minLength": 1, "default": "custom"}
+                "type": {"type": "string", "minLength": 1, "default": "custom"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "name"]
@@ -289,13 +309,15 @@ inline constexpr const char *C_UpdateAgentBreakStateSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_update_agent_break_state"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
                 "id": {"type": "string"},
                 "name": {"type": "string", "minLength": 1},
-                "type": {"type": "string", "minLength": 1}
+                "type": {"type": "string", "minLength": 1},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "minProperties": 3,
             "additionalProperties": false,
@@ -311,11 +333,13 @@ inline constexpr const char *C_DeleteAgentBreakStateSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_delete_agent_break_state"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
-                "id": {"type": "string"}
+                "id": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "id"]
@@ -349,9 +373,34 @@ inline constexpr const char *C_ConfigFileSchema = R"({
     "type": "object",
     "properties": {
         "pg_conn_str": {"type": "string", "description": "PostgreSQL connection string"},
-        "request_emit_subject": {"type": "string", "description": "On successful request processing, the original request is emitted on this subject"}
+        "request_emit_subject": {"type": "string", "description": "On successful request processing, the original request is emitted on this subject"},
+        "http_host": {"type": "string", "description": "HTTP listen host"},
+        "http_port": {"type": "integer", "minimum": 1, "maximum": 65535, "description": "HTTP listen port"}
     },
     "required": ["pg_conn_str", "request_emit_subject"]
+})";
+
+inline constexpr const char* C_AddAudioMetadataSchema = R"({
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "type": "object",
+    "properties": {
+        "event_name": {"type": "string", "enum": ["acd::request_add_audio_metadata"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
+        "event_data": {
+            "type": "object",
+            "properties": {
+                "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
+                "id": {"type": "string"},
+                "name": {"type": "string", "minLength": 1},
+                "key": {"type": "string", "minLength": 1},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
+            },
+            "additionalProperties": false,
+            "required": ["tenant_id", "id", "name", "key"]
+        }
+    },
+    "additionalProperties": false,
+    "required": ["event_name", "event_data"]
 })";
 
 inline constexpr const char* C_GetAudioMetadataSchema = R"({
@@ -366,6 +415,25 @@ inline constexpr const char* C_GetAudioMetadataSchema = R"({
             },
             "additionalProperties": false,
             "required": ["tenant_id"]
+        }
+    },
+    "additionalProperties": false,
+    "required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_GetSyncChangesSchema = R"({
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "type": "object",
+    "properties": {
+        "event_name": {"type": "string", "enum": ["acd::request_get_sync_changes"]},
+        "event_data": {
+            "type": "object",
+            "properties": {
+                "after_seq": {"type": "integer", "minimum": 0},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 1000}
+            },
+            "additionalProperties": false,
+            "required": ["after_seq"]
         }
     },
     "additionalProperties": false,
@@ -390,10 +458,12 @@ inline constexpr const char* C_AddWorkingHoursSchema = R"(
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_add_working_hours"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
+                "id": {"type": "string"},
                 "name": {"type": "string"},
                 "timezone": {"type": "string", "description": "IANA timezone identifier"},
                 "schedule": {
@@ -409,7 +479,8 @@ inline constexpr const char* C_AddWorkingHoursSchema = R"(
                     },
                     "additionalProperties": false,
                     "required": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
-                }
+                },
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "name", "timezone", "schedule"]
@@ -445,6 +516,7 @@ inline constexpr const char* C_UpdateWorkingHoursSchema = R"(
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_update_working_hours"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
@@ -465,7 +537,8 @@ inline constexpr const char* C_UpdateWorkingHoursSchema = R"(
                     },
                     "additionalProperties": false,
                     "required": ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
-                }
+                },
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "id", "name", "timezone", "schedule"]
@@ -500,11 +573,13 @@ inline constexpr const char *C_DeleteWorkingHoursSchema = R"({
     "type": "object",
     "properties": {
         "event_name": {"type": "string", "enum": ["acd::request_delete_working_hours"]},
+        "sync_seq": {"type": "integer", "minimum": 1},
         "event_data": {
             "type": "object",
             "properties": {
                 "tenant_id": {"type": "string", "not": {"enum": ["all"]}},
-                "id": {"type": "string"}
+                "id": {"type": "string"},
+                "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
             },
             "additionalProperties": false,
             "required": ["tenant_id", "id"]
