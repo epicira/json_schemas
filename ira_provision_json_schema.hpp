@@ -2,7 +2,7 @@
 
 inline constexpr const char* C_ProvisionAgentConfSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
 		"postgres": {
@@ -38,10 +38,10 @@ inline constexpr const char* C_ProvisionAgentConfSchema = R"(
 
 inline constexpr const char* C_ApplyConfigSnapshotSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_apply_config_snapshot" ] },
+		"event_name": { "const": "request_apply_config_snapshot" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -53,6 +53,7 @@ inline constexpr const char* C_ApplyConfigSnapshotSchema = R"(
 				"app_settings": {
 					"type": "object",
 					"properties": {
+						"tenant_id": false,
 						"event_subject": { "type": "string", "maxLength": 200 },
 						"recording_dir": { "type": "string", "maxLength": 300 },
 						"recording_format": { "type": "string", "enum": ["pcm_wav", "ulaw_wav", "alaw_wav", "g722_wav", "flac", "mp3"] },
@@ -63,8 +64,7 @@ inline constexpr const char* C_ApplyConfigSnapshotSchema = R"(
 						"media_timeout_seconds": { "type": "integer", "minimum": 0, "maximum": 3600 },
 						"ocs": { "type": "object" },
 						"cluster": { "type": "object" }
-					},
-					"not": { "required": [ "tenant_id" ] }
+					}
 				},
 				"profiles": {
 					"type": "array",
@@ -92,10 +92,10 @@ inline constexpr const char* C_ApplyConfigSnapshotSchema = R"(
 
 inline constexpr const char* C_ProvisionFetchReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_fetch_config" ] },
+		"event_name": { "const": "request_fetch_config" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -119,10 +119,10 @@ inline constexpr const char* C_ProvisionFetchReqSchema = R"(
 
 inline constexpr const char* C_ProvisionPushReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_push_config" ] },
+		"event_name": { "const": "request_push_config" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -145,10 +145,10 @@ inline constexpr const char* C_ProvisionPushReqSchema = R"(
 
 inline constexpr const char* C_ProvisionRollbackReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_rollback_config" ] },
+		"event_name": { "const": "request_rollback_config" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -170,10 +170,10 @@ inline constexpr const char* C_ProvisionRollbackReqSchema = R"(
 
 inline constexpr const char* C_ProvisionNodeStatusReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_node_status" ] },
+		"event_name": { "const": "request_node_status" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -196,10 +196,10 @@ inline constexpr const char* C_ProvisionNodeStatusReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertRoleReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_role" ] },
+		"event_name": { "const": "request_upsert_role" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -224,10 +224,10 @@ inline constexpr const char* C_ProvisionUpsertRoleReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteRoleReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_role" ] },
+		"event_name": { "const": "request_delete_role" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -249,10 +249,10 @@ inline constexpr const char* C_ProvisionDeleteRoleReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListRolesReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_roles" ] },
+		"event_name": { "const": "request_list_roles" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -269,10 +269,10 @@ inline constexpr const char* C_ProvisionListRolesReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertNodeReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_node" ] },
+		"event_name": { "const": "request_upsert_node" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -300,10 +300,10 @@ inline constexpr const char* C_ProvisionUpsertNodeReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteNodeReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_node" ] },
+		"event_name": { "const": "request_delete_node" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -325,10 +325,10 @@ inline constexpr const char* C_ProvisionDeleteNodeReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListNodesReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_nodes" ] },
+		"event_name": { "const": "request_list_nodes" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -346,10 +346,10 @@ inline constexpr const char* C_ProvisionListNodesReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertProfileReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_profile" ] },
+		"event_name": { "const": "request_upsert_profile" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -359,7 +359,17 @@ inline constexpr const char* C_ProvisionUpsertProfileReqSchema = R"(
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
 				"profile_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"enabled": { "type": "boolean", "default": true },
-				"config": { "type": "object" },
+				"config": {
+					"type": "object",
+					"not": {
+						"anyOf": [
+							{ "required": [ "cndr" ] },
+							{ "required": [ "sip_cid_type" ] },
+							{ "required": [ "cid_type" ] },
+							{ "required": [ "cid-type" ] }
+						]
+					}
+				},
 				"actor": { "type": "string", "maxLength": 128 },
 				"change_reason": { "type": "string", "maxLength": 500 },
 				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
@@ -380,10 +390,10 @@ inline constexpr const char* C_ProvisionUpsertProfileReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteProfileReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_profile" ] },
+		"event_name": { "const": "request_delete_profile" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -412,10 +422,10 @@ inline constexpr const char* C_ProvisionDeleteProfileReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListProfilesReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_profiles" ] },
+		"event_name": { "const": "request_list_profiles" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -438,10 +448,10 @@ inline constexpr const char* C_ProvisionListProfilesReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertGatewayReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_gateway" ] },
+		"event_name": { "const": "request_upsert_gateway" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -473,10 +483,10 @@ inline constexpr const char* C_ProvisionUpsertGatewayReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteGatewayReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_gateway" ] },
+		"event_name": { "const": "request_delete_gateway" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -505,10 +515,10 @@ inline constexpr const char* C_ProvisionDeleteGatewayReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListGatewaysReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_gateways" ] },
+		"event_name": { "const": "request_list_gateways" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -531,10 +541,10 @@ inline constexpr const char* C_ProvisionListGatewaysReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertRuleReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_rule" ] },
+		"event_name": { "const": "request_upsert_rule" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -568,10 +578,10 @@ inline constexpr const char* C_ProvisionUpsertRuleReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteRuleReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_rule" ] },
+		"event_name": { "const": "request_delete_rule" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -602,10 +612,10 @@ inline constexpr const char* C_ProvisionDeleteRuleReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListRulesReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_rules" ] },
+		"event_name": { "const": "request_list_rules" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -630,10 +640,10 @@ inline constexpr const char* C_ProvisionListRulesReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertExtensionReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_extension" ] },
+		"event_name": { "const": "request_upsert_extension" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -647,6 +657,15 @@ inline constexpr const char* C_ProvisionUpsertExtensionReqSchema = R"(
 				"enabled": { "type": "boolean", "default": true },
 				"auth_username": { "type": "string", "maxLength": 128 },
 				"password": { "type": "string", "maxLength": 128 },
+				"display_name": { "type": "string", "maxLength": 128, "pattern": "^[^\\r\\n]*$" },
+				"email": {
+					"type": "string",
+					"maxLength": 256,
+					"oneOf": [
+						{ "const": "" },
+						{ "format": "email" }
+					]
+				},
 				"allow_cidrs": {
 					"type": "array",
 					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
@@ -656,6 +675,121 @@ inline constexpr const char* C_ProvisionUpsertExtensionReqSchema = R"(
 					"type": "array",
 					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
 					"uniqueItems": true
+				},
+				"voicemail": {
+					"type": "object",
+					"properties": {
+						"enable": { "type": "boolean" },
+						"pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+						"max_messages": { "type": "integer", "minimum": 1, "maximum": 1000 },
+						"max_duration_sec": { "type": "integer", "minimum": 10, "maximum": 3600 },
+						"greeting_file": { "type": "string", "maxLength": 256 }
+					},
+					"additionalProperties": false
+				},
+				"call_forwarding": {
+					"type": "object",
+					"properties": {
+						"forward_all": {
+							"type": "object",
+							"properties": {
+								"enable": { "type": "boolean", "default": false },
+								"destination": { "type": "string", "maxLength": 64 }
+							},
+							"if": {
+								"properties": { "enable": { "const": true } },
+								"required": [ "enable" ]
+							},
+							"then": {
+								"required": [ "destination" ],
+								"properties": { "destination": { "minLength": 1 } }
+							},
+							"additionalProperties": false
+						},
+						"when_busy": {
+							"type": "object",
+							"properties": {
+								"enable": { "type": "boolean", "default": false },
+								"target": { "type": "string", "enum": [ "voicemail", "number" ], "default": "voicemail" },
+								"destination": { "type": "string", "maxLength": 64 }
+							},
+							"if": {
+								"properties": {
+									"enable": { "const": true },
+									"target": { "const": "number" }
+								},
+								"required": [ "enable", "target" ]
+							},
+							"then": {
+								"required": [ "destination" ],
+								"properties": { "destination": { "minLength": 1 } }
+							},
+							"additionalProperties": false
+						},
+						"when_not_answered": {
+							"type": "object",
+							"properties": {
+								"enable": { "type": "boolean", "default": false },
+								"ring_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 120, "default": 25 },
+								"target": { "type": "string", "enum": [ "voicemail", "number" ], "default": "voicemail" },
+								"destination": { "type": "string", "maxLength": 64 }
+							},
+							"if": {
+								"properties": {
+									"enable": { "const": true },
+									"target": { "const": "number" }
+								},
+								"required": [ "enable", "target" ]
+							},
+							"then": {
+								"required": [ "destination" ],
+								"properties": { "destination": { "minLength": 1 } }
+							},
+							"additionalProperties": false
+						},
+						"when_unreachable": {
+							"type": "object",
+							"properties": {
+								"enable": { "type": "boolean", "default": false },
+								"target": { "type": "string", "enum": [ "voicemail", "number" ], "default": "voicemail" },
+								"destination": { "type": "string", "maxLength": 64 }
+							},
+							"if": {
+								"properties": {
+									"enable": { "const": true },
+									"target": { "const": "number" }
+								},
+								"required": [ "enable", "target" ]
+							},
+							"then": {
+								"required": [ "destination" ],
+								"properties": { "destination": { "minLength": 1 } }
+							},
+							"additionalProperties": false
+						}
+					},
+					"additionalProperties": false
+				},
+				"calling_permissions": {
+					"type": "object",
+					"properties": {
+						"local": { "type": "boolean", "default": true },
+						"domestic": { "type": "boolean", "default": true },
+						"international": { "type": "boolean", "default": false }
+					},
+					"additionalProperties": false
+				},
+				"effective_caller_id_number": { "type": "string", "maxLength": 64 },
+				"effective_caller_id_name": { "type": "string", "maxLength": 64 },
+				"cndr": {
+					"type": "object",
+					"properties": {
+						"outbound_restrict": { "type": "boolean", "default": false },
+						"inbound_restrict": { "type": "boolean", "default": false },
+						"inbound_reject_anonymous": { "type": "boolean", "default": false },
+						"sip_cid_type": { "type": "string", "enum": ["pid", "rpid", "none"] }
+					},
+					"additionalProperties": false
 				},
 				"actor": { "type": "string", "maxLength": 128 },
 				"change_reason": { "type": "string", "maxLength": 500 },
@@ -677,10 +811,10 @@ inline constexpr const char* C_ProvisionUpsertExtensionReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteExtensionReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_extension" ] },
+		"event_name": { "const": "request_delete_extension" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -711,10 +845,10 @@ inline constexpr const char* C_ProvisionDeleteExtensionReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListExtensionsReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_extensions" ] },
+		"event_name": { "const": "request_list_extensions" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -739,10 +873,10 @@ inline constexpr const char* C_ProvisionListExtensionsReqSchema = R"(
 
 inline constexpr const char* C_ProvisionBatchUpsertExtensionsReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_batch_upsert_extensions" ] },
+		"event_name": { "const": "request_batch_upsert_extensions" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -764,6 +898,15 @@ inline constexpr const char* C_ProvisionBatchUpsertExtensionsReqSchema = R"(
 							"enabled": { "type": "boolean", "default": true },
 							"auth_username": { "type": "string", "maxLength": 128 },
 							"password": { "type": "string", "maxLength": 128 },
+							"display_name": { "type": "string", "maxLength": 128, "pattern": "^[^\\r\\n]*$" },
+							"email": {
+								"type": "string",
+								"maxLength": 256,
+								"oneOf": [
+									{ "const": "" },
+									{ "format": "email" }
+								]
+							},
 							"allow_cidrs": {
 								"type": "array",
 								"items": { "type": "string", "minLength": 1, "maxLength": 64 },
@@ -773,6 +916,121 @@ inline constexpr const char* C_ProvisionBatchUpsertExtensionsReqSchema = R"(
 								"type": "array",
 								"items": { "type": "string", "minLength": 1, "maxLength": 64 },
 								"uniqueItems": true
+							},
+							"voicemail": {
+								"type": "object",
+								"properties": {
+									"enable": { "type": "boolean" },
+									"pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+									"max_messages": { "type": "integer", "minimum": 1, "maximum": 1000 },
+									"max_duration_sec": { "type": "integer", "minimum": 10, "maximum": 3600 },
+									"greeting_file": { "type": "string", "maxLength": 256 }
+								},
+								"additionalProperties": false
+							},
+							"call_forwarding": {
+								"type": "object",
+								"properties": {
+									"forward_all": {
+										"type": "object",
+										"properties": {
+											"enable": { "type": "boolean", "default": false },
+											"destination": { "type": "string", "maxLength": 64 }
+										},
+										"if": {
+											"properties": { "enable": { "const": true } },
+											"required": [ "enable" ]
+										},
+										"then": {
+											"required": [ "destination" ],
+											"properties": { "destination": { "minLength": 1 } }
+										},
+										"additionalProperties": false
+									},
+									"when_busy": {
+										"type": "object",
+										"properties": {
+											"enable": { "type": "boolean", "default": false },
+											"target": { "type": "string", "enum": [ "voicemail", "number" ], "default": "voicemail" },
+											"destination": { "type": "string", "maxLength": 64 }
+										},
+										"if": {
+											"properties": {
+												"enable": { "const": true },
+												"target": { "const": "number" }
+											},
+											"required": [ "enable", "target" ]
+										},
+										"then": {
+											"required": [ "destination" ],
+											"properties": { "destination": { "minLength": 1 } }
+										},
+										"additionalProperties": false
+									},
+									"when_not_answered": {
+										"type": "object",
+										"properties": {
+											"enable": { "type": "boolean", "default": false },
+											"ring_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 120, "default": 25 },
+											"target": { "type": "string", "enum": [ "voicemail", "number" ], "default": "voicemail" },
+											"destination": { "type": "string", "maxLength": 64 }
+										},
+										"if": {
+											"properties": {
+												"enable": { "const": true },
+												"target": { "const": "number" }
+											},
+											"required": [ "enable", "target" ]
+										},
+										"then": {
+											"required": [ "destination" ],
+											"properties": { "destination": { "minLength": 1 } }
+										},
+										"additionalProperties": false
+									},
+									"when_unreachable": {
+										"type": "object",
+										"properties": {
+											"enable": { "type": "boolean", "default": false },
+											"target": { "type": "string", "enum": [ "voicemail", "number" ], "default": "voicemail" },
+											"destination": { "type": "string", "maxLength": 64 }
+										},
+										"if": {
+											"properties": {
+												"enable": { "const": true },
+												"target": { "const": "number" }
+											},
+											"required": [ "enable", "target" ]
+										},
+										"then": {
+											"required": [ "destination" ],
+											"properties": { "destination": { "minLength": 1 } }
+										},
+										"additionalProperties": false
+									}
+								},
+								"additionalProperties": false
+							},
+							"calling_permissions": {
+								"type": "object",
+								"properties": {
+									"local": { "type": "boolean", "default": true },
+									"domestic": { "type": "boolean", "default": true },
+									"international": { "type": "boolean", "default": false }
+								},
+								"additionalProperties": false
+							},
+							"effective_caller_id_number": { "type": "string", "maxLength": 64 },
+							"effective_caller_id_name": { "type": "string", "maxLength": 64 },
+							"cndr": {
+								"type": "object",
+								"properties": {
+									"outbound_restrict": { "type": "boolean", "default": false },
+									"inbound_restrict": { "type": "boolean", "default": false },
+									"inbound_reject_anonymous": { "type": "boolean", "default": false },
+									"sip_cid_type": { "type": "string", "enum": ["pid", "rpid", "none"] }
+								},
+								"additionalProperties": false
 							}
 						},
 						"required": ["extension"],
@@ -799,10 +1057,10 @@ inline constexpr const char* C_ProvisionBatchUpsertExtensionsReqSchema = R"(
 
 inline constexpr const char* C_ProvisionBatchDeleteExtensionsReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_batch_delete_extensions" ] },
+		"event_name": { "const": "request_batch_delete_extensions" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -839,10 +1097,10 @@ inline constexpr const char* C_ProvisionBatchDeleteExtensionsReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertExtensionRangeReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_extension_range" ] },
+		"event_name": { "const": "request_upsert_extension_range" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -866,6 +1124,38 @@ inline constexpr const char* C_ProvisionUpsertExtensionRangeReqSchema = R"(
 					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
 					"uniqueItems": true
 				},
+				"voicemail": {
+					"type": "object",
+					"properties": {
+						"enable": { "type": "boolean" },
+						"pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+						"max_messages": { "type": "integer", "minimum": 1, "maximum": 1000 },
+						"max_duration_sec": { "type": "integer", "minimum": 10, "maximum": 3600 },
+						"greeting_file": { "type": "string", "maxLength": 256 }
+					},
+					"additionalProperties": false
+				},
+				"calling_permissions": {
+					"type": "object",
+					"properties": {
+						"local": { "type": "boolean", "default": true },
+						"domestic": { "type": "boolean", "default": true },
+						"international": { "type": "boolean", "default": false }
+					},
+					"additionalProperties": false
+				},
+				"effective_caller_id_number": { "type": "string", "maxLength": 64 },
+				"effective_caller_id_name": { "type": "string", "maxLength": 64 },
+				"cndr": {
+					"type": "object",
+					"properties": {
+						"outbound_restrict": { "type": "boolean", "default": false },
+						"inbound_restrict": { "type": "boolean", "default": false },
+						"inbound_reject_anonymous": { "type": "boolean", "default": false },
+						"sip_cid_type": { "type": "string", "enum": ["pid", "rpid", "none"] }
+					},
+					"additionalProperties": false
+				},
 				"actor": { "type": "string", "maxLength": 128 },
 				"change_reason": { "type": "string", "maxLength": 500 },
 				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
@@ -886,10 +1176,10 @@ inline constexpr const char* C_ProvisionUpsertExtensionRangeReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteExtensionRangeReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_extension_range" ] },
+		"event_name": { "const": "request_delete_extension_range" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -921,10 +1211,10 @@ inline constexpr const char* C_ProvisionDeleteExtensionRangeReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListExtensionRangesReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_extension_ranges" ] },
+		"event_name": { "const": "request_list_extension_ranges" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -949,10 +1239,10 @@ inline constexpr const char* C_ProvisionListExtensionRangesReqSchema = R"(
 
 inline constexpr const char* C_ProvisionUpsertTenantReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_upsert_tenant" ] },
+		"event_name": { "const": "request_upsert_tenant" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -983,10 +1273,10 @@ inline constexpr const char* C_ProvisionUpsertTenantReqSchema = R"(
 
 inline constexpr const char* C_ProvisionDeleteTenantReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_delete_tenant" ] },
+		"event_name": { "const": "request_delete_tenant" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -1015,10 +1305,10 @@ inline constexpr const char* C_ProvisionDeleteTenantReqSchema = R"(
 
 inline constexpr const char* C_ProvisionListTenantsReqSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-		"event_name": { "type": "string", "enum": [ "request_list_tenants" ] },
+		"event_name": { "const": "request_list_tenants" },
 		"event_data": {
 			"type": "object",
 			"properties": {
@@ -1026,6 +1316,105 @@ inline constexpr const char* C_ProvisionListTenantsReqSchema = R"(
 				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertNumberListReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_upsert_number_list" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+				"list_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+				"description": { "type": "string", "maxLength": 500 },
+				"enabled": { "type": "boolean", "default": true },
+				"entries": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1, "maxLength": 128 }
+				},
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "tenant_id", "list_name", "entries"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteNumberListReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_delete_number_list" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+				"list_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "tenant_id", "list_name"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListNumberListsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_number_lists" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iracalltester" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "maxLength": 50 },
 				"reply_subject": { "type": "string", "minLength": 2 }
 			},
 			"required": ["cluster_id", "service_id"],

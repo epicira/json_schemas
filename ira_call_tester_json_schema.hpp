@@ -4,9 +4,12 @@
 // IraCallTester configuration schema (same as C_ConfFileSchema, without OCS integration)
 inline constexpr const char* C_CallTesterConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
+	  "tenant_id": false,
+	  "ocs": false,
+	  "cluster": false,
 	  "config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
 	  "node_id": {"type": "string", "minLength": 1, "maxLength": 128},
 	  "role": {"type": "string", "minLength": 1, "maxLength": 64},
@@ -70,38 +73,45 @@ inline constexpr const char* C_CallTesterConfFileSchema = R"(
 					"additionalProperties": false
 				}
 			},
-			"required": [ "name", "proxy_host", "proxy_sip_port" ]
+			"required": [ "name", "proxy_host", "proxy_sip_port" ],
+			"not": {
+				"anyOf": [
+					{ "required": [ "cndr" ] },
+					{ "required": [ "sip_cid_type" ] },
+					{ "required": [ "cid_type" ] },
+					{ "required": [ "cid-type" ] }
+				]
+			},
+			"if": {
+				"properties": { "proxy_wss_port": { "minimum": 1 } },
+				"required": [ "proxy_wss_port" ]
+			},
+			"then": {
+				"required": [ "tls_cert_dir" ]
+			}
 		}
 	  }
 	},
-	"not": {
-		"anyOf": [
-			{ "required": [ "tenant_id" ] },
-			{ "required": [ "ocs" ] },
-			{ "required": [ "cluster" ] }
-		]
+	"if": {
+		"properties": { "config_mode": { "const": "central" } },
+		"required": [ "config_mode" ]
 	},
-	"oneOf": [
-		{
-			"properties": { "config_mode": { "enum": [ "central" ] } },
-			"required": [ "config_mode" ]
-		},
-		{
-			"properties": { "config_mode": { "enum": [ "local" ] } },
-			"required": [ "profiles" ]
-		}
-	]
+	"then": {},
+	"else": {
+		"required": [ "profiles" ]
+	}
 })";
 
 // IraCallTester dialplan schema (full local media & routing actions, without OCS)
 inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
 		"profiles": {
 			"type": "object",
 			"minProperties": 1,
+			"propertyNames": { "minLength": 1, "maxLength": 64 },
 			"additionalProperties": {
 				"type": "array",
 				"minItems": 1,
@@ -111,11 +121,14 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 						"name": { "type": "string", "minLength": 1 },
 						"enabled": { "type": "boolean", "default": true },
 						"direction": { "type": "string", "enum": ["inbound", "outbound"], "default": "inbound" },
+						"call_scope": { "type": "string", "enum": ["local", "domestic", "international"] },
 						"match": {
 							"type": "object",
 							"properties": {
-								"destination": { "type": "string", "minLength": 1 },
-								"caller": { "type": "string", "minLength": 1 },
+								"destination": { "type": "string", "minLength": 1, "format": "regex" },
+								"destination_list": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+								"caller": { "type": "string", "minLength": 1, "format": "regex" },
+								"caller_list": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
 								"gateway": { "type": "string", "minLength": 1, "maxLength": 64 },
 								"gateways": {
 									"type": "array",
@@ -126,169 +139,218 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 								"headers": {
 									"type": "object",
 									"minProperties": 1,
-									"additionalProperties": { "type": "string", "minLength": 1 }
+									"propertyNames": { "minLength": 1, "maxLength": 128 },
+									"additionalProperties": { "type": "string", "minLength": 1, "format": "regex" }
 								}
 							},
 							"minProperties": 1,
+							"allOf": [
+								{ "not": { "required": ["destination", "destination_list"] } },
+								{ "not": { "required": ["caller", "caller_list"] } }
+							],
 							"additionalProperties": false
 						},
 						"actions": {
 							"type": "array",
 							"minItems": 1,
 							"items": {
-								"oneOf": [
+								"type": "object",
+								"required": ["type"],
+								"properties": {
+									"type": {
+										"type": "string",
+										"enum": ["route", "ringing", "answer", "sleep", "play", "reject", "hangup", "siprec", "event", "set_call_param", "record", "cndr"]
+									}
+								},
+								"allOf": [
 									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["route"] },
-											"target": { "type": "string", "enum": ["gateway"] },
-											"gateways": {
-												"type": "array",
-												"minItems": 1,
-												"items": { "type": "string", "minLength": 1 }
+										"if": { "properties": { "type": { "const": "route" } } },
+										"then": {
+											"required": ["target"],
+											"properties": {
+												"target": { "type": "string", "enum": ["gateway", "extension"] }
+											},
+											"if": { "properties": { "target": { "const": "gateway" } } },
+											"then": {
+												"properties": {
+													"type": { "const": "route" },
+													"target": { "const": "gateway" },
+													"gateways": {
+														"type": "array",
+														"minItems": 1,
+														"items": { "type": "string", "minLength": 1 }
+													}
+												},
+												"required": ["gateways"],
+												"additionalProperties": false
+											},
+											"else": {
+												"properties": {
+													"type": { "const": "route" },
+													"target": { "const": "extension" },
+													"profile": { "type": "string", "minLength": 1 }
+												},
+												"additionalProperties": false
 											}
-										},
-										"required": ["type", "target", "gateways"],
-										"additionalProperties": false
+										}
 									},
 									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["route"] },
-											"target": { "type": "string", "enum": ["extension"] },
-											"profile": { "type": "string", "minLength": 1 }
-										},
-										"required": ["type", "target"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["ringing"] }
-										},
-										"required": ["type"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["answer"] },
-											"connect_ratio": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100 }
-										},
-										"required": ["type"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["sleep"] },
-											"duration_ms": { "type": "integer", "minimum": 0, "maximum": 600000 }
-										},
-										"required": ["type", "duration_ms"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["play"] },
-											"file": { "type": "string", "minLength": 1 },
-											"duration_seconds": { "type": "integer", "minimum": 1 }
-										},
-										"required": ["type", "file", "duration_seconds"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["reject"] },
-											"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 }
-										},
-										"required": ["type"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["hangup"] },
-											"code": { "type": "integer", "minimum": 200, "maximum": 699, "default": 200 }
-										},
-										"required": ["type"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["siprec"] },
-											"gateways": {
-												"type": "array",
-												"minItems": 1,
-												"items": { "type": "string", "minLength": 1 }
+										"if": { "properties": { "type": { "const": "ringing" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "ringing" }
 											},
-											"stream_leg": { "type": "string", "enum": ["both", "aleg", "bleg"], "default": "both" },
-											"trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
-										},
-										"required": ["type", "gateways"],
-										"additionalProperties": false
+											"additionalProperties": false
+										}
 									},
 									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["event"] },
-											"events": {
-												"type": "array",
-												"uniqueItems": true,
-												"items": {
-													"type": "string",
-													"enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
-												}
+										"if": { "properties": { "type": { "const": "answer" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "answer" },
+												"connect_ratio": { "type": "integer", "minimum": 0, "maximum": 100, "default": 100 }
 											},
-											"event_subject": { "type": "string", "minLength": 2 },
-											"sip_headers": {
-												"type": "array",
-												"minItems": 1,
-												"items": {
-													"type": "object",
-													"properties": {
-														"event_name": {
-															"type": "string",
-															"enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "sleep" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "sleep" },
+												"duration_ms": { "type": "integer", "minimum": 0, "maximum": 600000 }
+											},
+											"required": ["duration_ms"],
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "play" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "play" },
+												"file": { "type": "string", "minLength": 1 },
+												"duration_seconds": { "type": "integer", "minimum": 1 }
+											},
+											"required": ["file", "duration_seconds"],
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "reject" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "reject" },
+												"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 }
+											},
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "hangup" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "hangup" },
+												"code": { "type": "integer", "minimum": 200, "maximum": 699, "default": 200 }
+											},
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "siprec" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "siprec" },
+												"gateways": {
+													"type": "array",
+													"minItems": 1,
+													"items": { "type": "string", "minLength": 1 }
+												},
+												"stream_leg": { "type": "string", "enum": ["both", "aleg", "bleg"], "default": "both" },
+												"trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
+											},
+											"required": ["gateways"],
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "event" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "event" },
+												"events": {
+													"type": "array",
+													"uniqueItems": true,
+													"items": {
+														"type": "string",
+														"enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
+													}
+												},
+												"event_subject": { "type": "string", "minLength": 2 },
+												"sip_headers": {
+													"type": "array",
+													"minItems": 1,
+													"items": {
+														"type": "object",
+														"properties": {
+															"event_name": {
+																"type": "string",
+																"enum": ["dialing", "bridging", "ringing", "answered", "hangup"]
+															},
+															"sip_header": { "type": "string", "minLength": 1, "maxLength": 128 },
+															"var_name": { "type": "string", "minLength": 1, "maxLength": 128 }
 														},
-														"sip_header": { "type": "string", "minLength": 1, "maxLength": 128 },
-														"var_name": { "type": "string", "minLength": 1, "maxLength": 128 }
-													},
-													"required": ["event_name", "sip_header", "var_name"],
-													"additionalProperties": false
+														"required": ["event_name", "sip_header", "var_name"],
+														"additionalProperties": false
+													}
 												}
-											}
-										},
-										"required": ["type"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["set_call_param"] },
-											"params": { "type": "object" }
-										},
-										"required": ["type", "params"],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": { "type": "string", "enum": ["record"] },
-											"format": {
-												"type": "string",
-												"enum": ["pcm_wav", "wav", "ulaw_wav", "alaw_wav", "g722_wav", "flac", "mp3"],
-												"default": "pcm_wav"
 											},
-											"flac_level": { "type": "integer", "minimum": 0, "maximum": 8, "default": 5 },
-											"mp3_quality": { "type": "integer", "minimum": 0, "maximum": 9, "default": 5 },
-											"mp3_bitrate": { "type": "integer", "minimum": 16, "maximum": 320, "default": 64 },
-											"trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
-										},
-										"required": ["type"],
-										"additionalProperties": false
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "set_call_param" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "set_call_param" },
+												"params": { "type": "object" }
+											},
+											"required": ["params"],
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "record" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "record" },
+												"format": {
+													"type": "string",
+													"enum": ["pcm_wav", "wav", "ulaw_wav", "alaw_wav", "g722_wav", "flac", "mp3"],
+													"default": "pcm_wav"
+												},
+												"flac_level": { "type": "integer", "minimum": 0, "maximum": 8, "default": 5 },
+												"mp3_quality": { "type": "integer", "minimum": 0, "maximum": 9, "default": 5 },
+												"mp3_bitrate": { "type": "integer", "minimum": 16, "maximum": 320, "default": 64 },
+												"trigger": { "type": "string", "enum": ["answered", "early"], "default": "answered" }
+											},
+											"additionalProperties": false
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "cndr" } } },
+										"then": {
+											"properties": {
+												"type": { "const": "cndr" },
+												"mode": { "type": "string", "enum": ["restrict", "allow", "reject_anonymous"] },
+												"sip_cid_type": { "type": "string", "enum": ["pid", "rpid", "none"] },
+												"effective_caller_id_number": { "type": "string", "minLength": 1, "maxLength": 64 },
+												"effective_caller_id_name": { "type": "string", "maxLength": 64 },
+												"reject_code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 433 }
+											},
+											"required": ["mode"],
+											"additionalProperties": false
+										}
 									}
 								]
 							}
@@ -306,10 +368,10 @@ inline constexpr const char* C_CallTesterDialPlanSchema = R"(
 
 inline constexpr const char* C_DummyMakeCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-	  "event_name": {"type": "string", "enum": ["request_make_call"] },
+	  "event_name": { "const": "request_make_call" },
 	  "event_data": {"type": "object",
 			"properties": {
 			  "call_uuid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
@@ -318,6 +380,8 @@ inline constexpr const char* C_DummyMakeCallSchema = R"(
 			  "tenant_id": {"type": "string" , "minLength": 2, "maxLength": 50},
 			  "to_number": {"type": "string", "minLength": 3, "maxLength": 25},
 			  "from_number": {"type": "string", "maxLength": 25},
+			  "effective_caller_id_number": {"type": "string", "maxLength": 64},
+			  "effective_caller_id_name": {"type": "string", "maxLength": 64},
 			  "profile_name": {"type": "string", "minLength": 1, "maxLength": 64},
 			  "call_params": {"type": "object"},
 			  "event_subject": {"type": "string", "minLength": 2, "maxLength": 50}
@@ -331,10 +395,10 @@ inline constexpr const char* C_DummyMakeCallSchema = R"(
 
 inline constexpr const char* C_StartLoadTestCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-	  "event_name": {"type": "string", "enum": ["request_start_load_test_call"] },
+	  "event_name": { "const": "request_start_load_test_call" },
 	  "event_data": {"type": "object",
 			"properties": {
 			  "test_name": {"type": "string", "minLength": 2, "maxLength": 60},
@@ -356,10 +420,10 @@ inline constexpr const char* C_StartLoadTestCallSchema = R"(
 
 inline constexpr const char* C_ManageLoadTestCallSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
-	  "event_name": {"type": "string", "enum": ["request_manage_load_test_call"] },
+	  "event_name": { "const": "request_manage_load_test_call" },
 	  "event_data": {"type": "object",
 			"properties": {
 			  "test_name": {"type": "string", "minLength": 2, "maxLength": 60},

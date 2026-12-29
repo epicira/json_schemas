@@ -2,9 +2,13 @@
 
 inline constexpr const char* C_TapConfFileSchema = R"(
 {
-	"$schema": "http://json-schema.org/draft-04/schema#",
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
+		"tenant_id": false,
+		"gateway_dir": false,
+		"routing_rules_filename": false,
+		"cluster": false,
 		"config_mode": {"type": "string", "enum": ["local", "central"], "default": "local"},
 		"node_id": {"type": "string", "minLength": 1, "maxLength": 128},
 		"role": {"type": "string", "minLength": 1, "maxLength": 64},
@@ -61,22 +65,12 @@ inline constexpr const char* C_TapConfFileSchema = R"(
 			}
 		}
 	},
-	"not": {
-		"anyOf": [
-			{"required": ["tenant_id"]},
-			{"required": ["gateway_dir"]},
-			{"required": ["routing_rules_filename"]},
-			{"required": ["cluster"]}
-		]
+	"if": {
+		"properties": { "config_mode": { "const": "central" } },
+		"required": ["config_mode"]
 	},
-	"oneOf": [
-		{
-			"properties": { "config_mode": { "enum": ["central"] } },
-			"required": ["config_mode"]
-		},
-		{
-			"properties": { "config_mode": { "enum": ["local"] } },
-			"required": ["recording_dir", "profiles"]
-		}
-	]
+	"then": {},
+	"else": {
+		"required": ["recording_dir", "profiles"]
+	}
 })";
