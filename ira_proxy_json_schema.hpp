@@ -148,6 +148,7 @@ inline constexpr const char* C_ProxyDialPlanSchema = R"(
                                         "properties": {
                                             "type": { "type": "string", "enum": ["ocs"] },
                                             "enable": { "type": "boolean", "default": true },
+                                            "mode": { "type": "string", "enum": ["authorize", "cdr_only", "none"] },
                                             "request_type": { "type": "string", "enum": ["*prepaid", "*postpaid", "*pseudoprepaid", "*rated", "*none"] },
                                             "tenant": { "type": "string", "minLength": 1, "maxLength": 128 },
                                             "category": { "type": "string", "minLength": 1, "maxLength": 64 },

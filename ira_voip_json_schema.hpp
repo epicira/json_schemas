@@ -26,6 +26,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 		"type": "object",
 		"properties": {
 			"enable": { "type": "boolean", "default": false },
+			"mode": { "type": "string", "enum": ["authorize", "cdr_only", "none"], "default": "authorize" },
 			"url": { "type": "string", "minLength": 8, "maxLength": 512, "pattern": "^https?://" },
 			"local_bind_ip": { "type": "string", "minLength": 2, "maxLength": 64 },
 			"tenant": { "type": "string", "minLength": 1, "maxLength": 128 },
@@ -36,6 +37,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 			"min_usage_seconds": { "type": "integer", "minimum": 0, "maximum": 3600, "default": 1 },
 			"fail_open": { "type": "boolean", "default": false },
 			"process_cdr": { "type": "boolean", "default": true },
+			"cdr_include_rejected": { "type": "boolean", "default": false },
 			"get_routes": { "type": "boolean", "default": false },
 			"authorize_all_calls": { "type": "boolean", "default": false },
 			"reject_code": { "type": "integer", "minimum": 400, "maximum": 699, "default": 402 },
@@ -43,7 +45,28 @@ inline constexpr const char* C_ConfFileSchema = R"(
 			"retry_backoff_ms": { "type": "integer", "minimum": 50, "maximum": 10000, "default": 500 },
 			"circuit_breaker_threshold": { "type": "integer", "minimum": 0, "maximum": 100, "default": 5 },
 			"circuit_breaker_cooldown_seconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 15 },
+			"shutdown_flush_timeout_ms": { "type": "integer", "minimum": 0, "maximum": 60000, "default": 5000 },
 			"send_idempotency_header": { "type": "boolean", "default": true },
+			"cdr_spool": {
+				"type": "object",
+				"properties": {
+					"jetstream_enable": { "type": "boolean", "default": true },
+					"stream_name": { "type": "string", "minLength": 1, "maxLength": 128, "default": "IRA_CDR" },
+					"subject": { "type": "string", "minLength": 1, "maxLength": 128, "default": "ira.cdr" },
+					"durable_name": { "type": "string", "minLength": 1, "maxLength": 128, "default": "ira_ocs_cdr_replay" },
+					"replicas": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1 },
+					"max_age_hours": { "type": "integer", "minimum": 1, "maximum": 8760, "default": 168 },
+					"max_bytes_mb": { "type": "integer", "minimum": 1, "maximum": 1048576, "default": 1024 },
+					"max_deliver": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 20 },
+					"ack_wait_seconds": { "type": "integer", "minimum": 5, "maximum": 3600, "default": 30 },
+					"replay_interval_seconds": { "type": "integer", "minimum": 1, "maximum": 3600, "default": 15 },
+					"replay_batch_size": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 50 },
+					"publish_all_to_jetstream": { "type": "boolean", "default": false },
+					"fallback_dir": { "type": "string", "maxLength": 300 },
+					"fallback_max_files": { "type": "integer", "minimum": 1, "maximum": 1000000, "default": 100000 }
+				},
+				"additionalProperties": false
+			},
 			"extra_headers": {
 				"type": "object",
 				"additionalProperties": { "type": "string", "maxLength": 1024 }
@@ -96,6 +119,7 @@ inline constexpr const char* C_ConfFileSchema = R"(
 		"additionalProperties": false,
 		"anyOf": [
 			{ "not": { "properties": { "enable": { "enum": [true] } }, "required": ["enable"] } },
+			{ "properties": { "mode": { "enum": ["none", "cdr_only"] } }, "required": ["mode"] },
 			{ "required": ["url"] }
 		]
 	  },
@@ -558,6 +582,7 @@ inline constexpr const char* C_DialPlanSchema = R"(
 										"properties": {
 											"type": { "type": "string", "enum": ["ocs"] },
 											"enable": { "type": "boolean", "default": true },
+											"mode": { "type": "string", "enum": ["authorize", "cdr_only", "none"] },
 											"request_type": { "type": "string", "enum": ["*prepaid", "*postpaid", "*pseudoprepaid", "*rated", "*none"] },
 											"tenant": { "type": "string", "minLength": 1, "maxLength": 128 },
 											"category": { "type": "string", "minLength": 1, "maxLength": 64 },
@@ -813,6 +838,15 @@ inline constexpr const char* C_TenantSchema = R"(
 									"type": "array",
 									"uniqueItems": true,
 									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								},
+								"voicemail": {
+									"type": "object",
+									"properties": {
+										"enable": { "type": "boolean", "default": true },
+										"pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+										"max_messages": { "type": "integer", "minimum": 1, "maximum": 1000 }
+									},
+									"additionalProperties": false
 								}
 							},
 							"required": [ "extension" ],
@@ -836,6 +870,15 @@ inline constexpr const char* C_TenantSchema = R"(
 									"type": "array",
 									"uniqueItems": true,
 									"items": { "type": "string", "minLength": 2, "maxLength": 50 }
+								},
+								"voicemail": {
+									"type": "object",
+									"properties": {
+										"enable": { "type": "boolean", "default": true },
+										"pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+										"max_messages": { "type": "integer", "minimum": 1, "maximum": 1000 }
+									},
+									"additionalProperties": false
 								}
 							},
 							"required": [ "start", "end" ],
