@@ -367,6 +367,103 @@ inline constexpr const char* C_SwitchConfFileSchema = R"(
 			"required": ["s3"]
 		}
 	  },
+	  "hunt_groups": {
+		"type": "object",
+		"properties": {
+			"enable": { "type": "boolean", "default": true },
+			"suspend_code": { "type": "string", "minLength": 2, "maxLength": 16, "default": "*71" },
+			"resume_code": { "type": "string", "minLength": 2, "maxLength": 16, "default": "*72" },
+			"default_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 480, "default": 15 },
+			"max_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 480 },
+			"prompts_dir": { "type": "string", "maxLength": 300 }
+		},
+		"additionalProperties": false
+	  },
+	  "moh": {
+		"type": "object",
+		"properties": {
+			"server_moh_on_hold": { "type": "boolean", "default": false },
+			"default_class": { "type": "string", "minLength": 1, "maxLength": 64, "default": "default" },
+			"cache_dir": { "type": "string", "maxLength": 300 },
+			"classes": {
+				"type": "object",
+				"additionalProperties": {
+					"type": "object",
+					"properties": {
+						"mode": { "type": "string", "enum": ["file", "directory", "storage"], "default": "file" },
+						"path": { "type": "string", "maxLength": 300 },
+						"bucket": { "type": "string", "maxLength": 128 },
+						"prefix": { "type": "string", "maxLength": 256 },
+						"shuffle": { "type": "boolean", "default": false },
+						"gain_db": { "type": "number", "minimum": -30, "maximum": 12, "default": 0 }
+					},
+					"additionalProperties": false
+				}
+			},
+			"storage": {
+				"type": "object",
+				"properties": {
+					"backend": { "type": "string", "enum": ["local", "nats_object_store", "s3"], "default": "local" },
+					"nats_bucket": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$", "default": "ira_moh" },
+					"s3": {
+						"type": "object",
+						"properties": {
+							"endpoint": { "type": "string", "minLength": 8, "maxLength": 512, "pattern": "^https?://", "format": "uri" },
+							"bucket": { "type": "string", "minLength": 1, "maxLength": 255 },
+							"region": { "type": "string", "minLength": 1, "maxLength": 64, "default": "us-east-1" },
+							"prefix": { "type": "string", "maxLength": 256, "default": "moh/" },
+							"path_style": { "type": "boolean", "default": false },
+							"access_key_id": { "type": "string", "maxLength": 256 },
+							"access_key_id_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+							"secret_access_key": { "type": "string", "maxLength": 256 },
+							"secret_access_key_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+							"session_token": { "type": "string", "maxLength": 2048 },
+							"session_token_env": { "type": "string", "minLength": 1, "maxLength": 128 },
+							"timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000, "default": 10000 },
+							"tls_verify_peer": { "type": "boolean", "default": true },
+							"tls_ca_cert_file": { "type": "string", "minLength": 1, "maxLength": 300 }
+						},
+						"required": ["endpoint", "bucket", "region"],
+						"additionalProperties": false
+					}
+				},
+				"additionalProperties": false
+			}
+		},
+		"additionalProperties": false
+	  },
+	  "conferences": {
+		"type": "object",
+		"properties": {
+			"enable": { "type": "boolean", "default": true },
+			"factory_user": { "type": "string", "minLength": 1, "maxLength": 64, "default": "conf-factory" },
+			"factory_number": { "type": "string", "minLength": 1, "maxLength": 64, "default": "*80" },
+			"max_participants_default": { "type": "integer", "minimum": 2, "maximum": 200, "default": 25 },
+			"max_duration_minutes_default": { "type": "integer", "minimum": 0, "maximum": 1440, "default": 240 },
+			"top_k_speakers": { "type": "integer", "minimum": 1, "maximum": 8, "default": 4 },
+			"jitter_buffer_ms": { "type": "integer", "minimum": 20, "maximum": 120, "default": 40 },
+			"subscribe_expires_seconds": { "type": "integer", "minimum": 60, "maximum": 86400, "default": 3600 },
+			"entry_chime_file": { "type": "string", "maxLength": 300 },
+			"exit_chime_file": { "type": "string", "maxLength": 300 },
+			"pin_prompt_file": { "type": "string", "maxLength": 300 },
+			"invalid_pin_file": { "type": "string", "maxLength": 300 },
+			"locked_prompt_file": { "type": "string", "maxLength": 300 },
+			"wait_host_prompt_file": { "type": "string", "maxLength": 300 },
+			"prompts_dir": { "type": "string", "maxLength": 300 },
+			"dtmf_controls": {
+				"type": "object",
+				"properties": {
+					"enable": { "type": "boolean", "default": true },
+					"self_mute": { "type": "string", "minLength": 2, "maxLength": 8, "default": "*6" },
+					"lock_toggle": { "type": "string", "minLength": 2, "maxLength": 8, "default": "*4" },
+					"dial_out": { "type": "string", "minLength": 2, "maxLength": 8, "default": "*8" },
+					"mute_all": { "type": "string", "minLength": 2, "maxLength": 8, "default": "*0" }
+				},
+				"additionalProperties": false
+			}
+		},
+		"additionalProperties": false
+	  },
 	  "profiles": {
 		"type": "array",
 		"minItems": 1,
@@ -502,7 +599,7 @@ inline constexpr const char* C_SwitchDialPlanSchema = R"(
 								"properties": {
 									"type": {
 										"type": "string",
-										"enum": ["route", "voicemail", "ringing", "answer", "sleep", "play", "reject", "hangup", "siprec", "event", "set_call_param", "record", "ocs", "cndr"]
+										"enum": ["route", "voicemail", "hunt_group_control", "ringing", "answer", "sleep", "play", "reject", "hangup", "siprec", "event", "set_call_param", "record", "ocs", "cndr"]
 									}
 								},
 								"allOf": [
@@ -511,78 +608,122 @@ inline constexpr const char* C_SwitchDialPlanSchema = R"(
 										"then": {
 											"required": ["target"],
 											"properties": {
-												"target": { "type": "string", "enum": ["gateway", "extension"] }
+												"target": { "type": "string", "enum": ["gateway", "extension", "hunt_group", "conference"] }
 											},
-											"if": { "properties": { "target": { "const": "gateway" } } },
-											"then": {
-												"properties": {
-													"type": { "const": "route" },
-													"target": { "const": "gateway" },
-													"gateways": {
-														"type": "array",
-														"minItems": 1,
-														"items": { "type": "string", "minLength": 1 }
-													}
-												},
-												"required": ["gateways"],
-												"additionalProperties": false
-											},
-											"else": {
-												"properties": {
-													"type": { "const": "route" },
-													"target": { "const": "extension" },
-													"profile": { "type": "string", "minLength": 1 },
-													"ring_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 120, "default": 25 },
-													"on_failure": {
-														"type": "object",
+											"allOf": [
+												{
+													"if": { "properties": { "target": { "const": "gateway" } } },
+													"then": {
 														"properties": {
-															"conditions": {
+															"type": { "const": "route" },
+															"target": { "const": "gateway" },
+															"gateways": {
 																"type": "array",
 																"minItems": 1,
-																"uniqueItems": true,
-																"items": {
-																	"type": "string",
-																	"enum": ["no_answer", "busy", "unavailable", "rejected", "any"]
-																}
-															},
-															"actions": {
-																"type": "array",
-																"minItems": 1,
-																"items": {
-																	"type": "object",
-																	"required": ["type"],
-																	"properties": {
-																		"type": { "type": "string", "enum": ["voicemail", "reject"] }
-																	},
-																	"if": { "properties": { "type": { "const": "voicemail" } } },
-																	"then": {
-																		"properties": {
-																			"type": { "const": "voicemail" },
-																			"mode": { "const": "deposit", "default": "deposit" },
-																			"mailbox": { "type": "string", "minLength": 1, "maxLength": 64 },
-																			"greeting": { "type": "string", "enum": ["auto", "unavailable", "busy", "none"], "default": "auto" },
-																			"max_duration_seconds": { "type": "integer", "minimum": 10, "maximum": 600 },
-																			"silence_timeout_seconds": { "type": "integer", "minimum": 0, "maximum": 60 },
-																			"beep": { "type": "boolean", "default": true }
-																		},
-																		"additionalProperties": false
-																	},
-																	"else": {
-																		"properties": {
-																			"type": { "const": "reject" },
-																			"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 }
-																		},
-																		"additionalProperties": false
-																	}
-																}
+																"items": { "type": "string", "minLength": 1 }
 															}
 														},
-														"required": ["conditions", "actions"],
+														"required": ["gateways"],
 														"additionalProperties": false
 													}
 												},
-												"additionalProperties": false
-											}
+												{
+													"if": { "properties": { "target": { "const": "hunt_group" } } },
+													"then": {
+														"properties": {
+															"type": { "const": "route" },
+															"target": { "const": "hunt_group" },
+															"hunt_group": { "type": "string", "minLength": 1, "maxLength": 64 }
+														},
+														"additionalProperties": false
+													}
+												},
+												{
+													"if": { "properties": { "target": { "const": "conference" } } },
+													"then": {
+														"properties": {
+															"type": { "const": "route" },
+															"target": { "const": "conference" },
+															"conference_room": { "type": "string", "minLength": 1, "maxLength": 64 }
+														},
+														"additionalProperties": false
+													}
+												},
+												{
+													"if": { "properties": { "target": { "const": "extension" } } },
+													"then": {
+														"properties": {
+															"type": { "const": "route" },
+															"target": { "const": "extension" },
+															"profile": { "type": "string", "minLength": 1 },
+															"ring_timeout_seconds": { "type": "integer", "minimum": 5, "maximum": 120, "default": 25 },
+															"on_failure": {
+																"type": "object",
+																"properties": {
+																	"conditions": {
+																		"type": "array",
+																		"minItems": 1,
+																		"uniqueItems": true,
+																		"items": {
+																			"type": "string",
+																			"enum": ["no_answer", "busy", "unavailable", "rejected", "any"]
+																		}
+																	},
+																	"actions": {
+																		"type": "array",
+																		"minItems": 1,
+																		"items": {
+																			"type": "object",
+																			"required": ["type"],
+																			"properties": {
+																				"type": { "type": "string", "enum": ["voicemail", "reject"] }
+																			},
+																			"if": { "properties": { "type": { "const": "voicemail" } } },
+																			"then": {
+																				"properties": {
+																					"type": { "const": "voicemail" },
+																					"mode": { "const": "deposit", "default": "deposit" },
+																					"mailbox": { "type": "string", "minLength": 1, "maxLength": 64 },
+																					"greeting": { "type": "string", "enum": ["auto", "unavailable", "busy", "none"], "default": "auto" },
+																					"max_duration_seconds": { "type": "integer", "minimum": 10, "maximum": 600 },
+																					"silence_timeout_seconds": { "type": "integer", "minimum": 0, "maximum": 60 },
+																					"beep": { "type": "boolean", "default": true }
+																				},
+																				"additionalProperties": false
+																			},
+																			"else": {
+																				"properties": {
+																					"type": { "const": "reject" },
+																					"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 }
+																				},
+																				"additionalProperties": false
+																			}
+																		}
+																	}
+																},
+																"required": ["conditions", "actions"],
+																"additionalProperties": false
+															}
+														},
+														"additionalProperties": false
+													}
+												}
+											]
+										}
+									},
+									{
+										"if": { "properties": { "type": { "const": "hunt_group_control" } } },
+										"then": {
+											"required": ["mode"],
+											"properties": {
+												"type": { "const": "hunt_group_control" },
+												"mode": { "type": "string", "enum": ["suspend", "resume"] },
+												"minutes": { "type": "integer", "minimum": 0, "maximum": 1440, "default": 0 },
+												"default_minutes": { "type": "integer", "minimum": 1, "maximum": 480 },
+												"max_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 1440 },
+												"hunt_group": { "type": "string", "minLength": 1, "maxLength": 64 }
+											},
+											"additionalProperties": false
 										}
 									},
 									{
@@ -706,7 +847,7 @@ inline constexpr const char* C_SwitchDialPlanSchema = R"(
 													"uniqueItems": true,
 													"items": {
 														"type": "string",
-														"enum": ["dialing", "bridging", "ringing", "answered", "hangup", "voicemail"]
+														"enum": ["dialing", "bridging", "ringing", "answered", "hangup", "voicemail", "hunt_group", "conference"]
 													}
 												},
 												"event_subject": { "type": "string", "minLength": 2 },
@@ -718,7 +859,7 @@ inline constexpr const char* C_SwitchDialPlanSchema = R"(
 														"properties": {
 															"event_name": {
 																"type": "string",
-																"enum": ["dialing", "bridging", "ringing", "answered", "hangup", "voicemail"]
+																"enum": ["dialing", "bridging", "ringing", "answered", "hangup", "voicemail", "hunt_group", "conference"]
 															},
 															"sip_header": { "type": "string", "minLength": 1, "maxLength": 128 },
 															"var_name": { "type": "string", "minLength": 1, "maxLength": 128 }
@@ -891,4 +1032,168 @@ inline constexpr const char* C_SwitchDialPlanExample = R"(
 			}
 		]
 	}
+})";
+
+// Conference Control-Plane JSON Request Schemas (IraSwitch NATS request_* API)
+inline constexpr const char* C_SwitchCreateConferenceReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_create_conference" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"tenant_id": { "type": "string", "minLength": 1, "maxLength": 50 },
+				"room_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"room_number": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"display_name": { "type": "string", "maxLength": 64 },
+				"host_pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+				"participant_pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+				"max_participants": { "type": "integer", "minimum": 2, "maximum": 200 },
+				"max_duration_minutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+				"moh_when_alone": { "type": "boolean" },
+				"moh_class": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"moh_file": { "type": "string", "maxLength": 300 },
+				"wait_for_host": { "type": "boolean" },
+				"end_when_host_leaves": { "type": "boolean" },
+				"record": { "type": "boolean" },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["tenant_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_SwitchAddConfParticipantReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_add_conference_participant" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"conf_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"destination": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"caller_id_number": { "type": "string", "maxLength": 64 },
+				"caller_id_name": { "type": "string", "maxLength": 64 },
+				"is_host": { "type": "boolean", "default": false },
+				"muted": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["conf_id", "destination"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_SwitchRemoveConfParticipantReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_remove_conference_participant" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"conf_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"participant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["conf_id", "participant_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_SwitchMuteConfParticipantReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_mute_conference_participant" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"conf_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"participant_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"muted": { "type": "boolean" },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["conf_id", "participant_id", "muted"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_SwitchLockConferenceReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_lock_conference" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"conf_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"locked": { "type": "boolean" },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["conf_id", "locked"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_SwitchEndConferenceReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_end_conference" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"conf_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["conf_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_SwitchListConferencesReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_conferences" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"tenant_id": { "type": "string", "maxLength": 50 },
+				"conf_id": { "type": "string", "maxLength": 128 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"],
+	"additionalProperties": false
 })";

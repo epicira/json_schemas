@@ -1,10 +1,23 @@
 #pragma once
 
-inline constexpr const char* C_ProvisionAgentConfSchema = R"(
+inline constexpr const char* C_ProvisionServerConfSchema = R"(
 {
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"type": "object",
 	"properties": {
+		"server_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+		"http": {
+			"type": "object",
+			"properties": {
+				"bind_ip": { "type": "string", "minLength": 1, "maxLength": 255, "default": "0.0.0.0" },
+				"port": { "type": "integer", "minimum": 0, "maximum": 65535, "default": 8443 },
+				"worker_threads": { "type": "integer", "minimum": 1, "maximum": 64, "default": 8 }
+			},
+			"additionalProperties": false
+		},
+		"bind_host": { "type": "string", "minLength": 1, "maxLength": 255, "default": "0.0.0.0" },
+		"port": { "type": "integer", "minimum": 0, "maximum": 65535, "default": 8443 },
+		"worker_threads": { "type": "integer", "minimum": 1, "maximum": 64, "default": 8 },
 		"postgres": {
 			"type": "object",
 			"properties": {
@@ -15,10 +28,68 @@ inline constexpr const char* C_ProvisionAgentConfSchema = R"(
 				"password": { "type": "string", "maxLength": 256 },
 				"sslmode": { "type": "string", "enum": ["disable", "allow", "prefer", "require", "verify-ca", "verify-full"], "default": "prefer" },
 				"connect_timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 10 },
-				"pool_size": { "type": "integer", "minimum": 1, "maximum": 64, "default": 4 },
-				"application_name": { "type": "string", "minLength": 1, "maxLength": 64, "default": "IraProvisionAgent" }
+				"pool_size": { "type": "integer", "minimum": 1, "maximum": 64, "default": 8 },
+				"application_name": { "type": "string", "minLength": 1, "maxLength": 64, "default": "IraProvisionServer" }
 			},
 			"required": ["host", "database", "user"],
+			"additionalProperties": false
+		},
+		"tls": {
+			"type": "object",
+			"properties": {
+				"enabled": { "type": "boolean", "default": true },
+				"enable": { "type": "boolean", "default": true },
+				"cert_file": { "type": "string", "maxLength": 512 },
+				"key_file": { "type": "string", "maxLength": 512 },
+				"ca_file": { "type": "string", "maxLength": 512 },
+				"require_client_cert": { "type": "boolean", "default": false }
+			},
+			"if": {
+				"properties": { "require_client_cert": { "const": true } },
+				"required": ["require_client_cert"]
+			},
+			"then": {
+				"required": ["ca_file"],
+				"properties": { "ca_file": { "minLength": 1 } }
+			},
+			"additionalProperties": false
+		},
+		"auth": {
+			"type": "object",
+			"properties": {
+				"portal_tokens": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": { "type": "string", "minLength": 1, "maxLength": 64 },
+							"token": { "type": "string", "minLength": 16, "maxLength": 256 },
+							"token_sha256": { "type": "string", "pattern": "^[0-9a-fA-F]{64}$" },
+							"role": { "type": "string", "enum": ["admin", "readonly"], "default": "admin" },
+							"allowed_clusters": {
+								"type": "array",
+								"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"uniqueItems": true
+							}
+						},
+						"required": ["name"],
+						"oneOf": [
+							{ "required": ["token"] },
+							{ "required": ["token_sha256"] }
+						],
+						"additionalProperties": false
+					}
+				},
+				"cluster_tokens": {
+					"type": "object",
+					"additionalProperties": { "type": "string", "minLength": 16, "maxLength": 256 }
+				},
+				"allow_cidrs": {
+					"type": "array",
+					"items": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"uniqueItems": true
+				}
+			},
 			"additionalProperties": false
 		},
 		"auto_migrate": { "type": "boolean", "default": true },
@@ -26,13 +97,80 @@ inline constexpr const char* C_ProvisionAgentConfSchema = R"(
 		"listen_channel": { "type": "string", "minLength": 1, "maxLength": 63, "default": "ira_provision_changes" },
 		"notify_debounce_ms": { "type": "integer", "minimum": 50, "maximum": 30000, "default": 500 },
 		"reconcile_interval_seconds": { "type": "integer", "minimum": 0, "maximum": 3600, "default": 30 },
-		"push_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000, "default": 5000 },
-		"push_retry_count": { "type": "integer", "minimum": 0, "maximum": 10, "default": 2 },
-		"push_retry_backoff_ms": { "type": "integer", "minimum": 100, "maximum": 30000, "default": 1000 },
+		"agent_long_poll_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 25 },
+		"dispatch_lease_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 30 },
+		"dispatch_result_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 120000, "default": 10000 },
+		"push_wait_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 120000, "default": 15000 },
+		"agent_poll_max_seconds": { "type": "integer", "minimum": 1, "maximum": 120, "default": 55 },
 		"auto_push_on_change": { "type": "boolean", "default": true },
+		"logging": {
+			"type": "object",
+			"properties": {
+				"level": { "type": "string", "enum": ["debug", "info", "warn", "err", "critical", "trace", "off"], "default": "info" },
+				"max_size_mb": { "type": "integer", "minimum": 1, "maximum": 1024, "default": 10 },
+				"max_files": { "type": "integer", "minimum": 1, "maximum": 100, "default": 5 }
+			},
+			"additionalProperties": false
+		},
 		"eventlog_level": { "type": "string", "enum": ["debug", "info", "warn", "err", "critical", "trace", "off"], "default": "info" }
 	},
 	"required": ["postgres"],
+	"additionalProperties": false
+})";
+
+inline constexpr const char* C_ProvisionAgentConfSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"servers": {
+			"type": "array",
+			"minItems": 1,
+			"maxItems": 16,
+			"items": {
+				"type": "string",
+				"minLength": 8,
+				"maxLength": 512,
+				"pattern": "^https?://[^\\s]+$"
+			},
+			"uniqueItems": true
+		},
+		"agent_token": { "type": "string", "minLength": 16, "maxLength": 256 },
+		"agent_id": { "type": "string", "maxLength": 128 },
+		"tls": {
+			"type": "object",
+			"properties": {
+				"verify_peer": { "type": "boolean", "default": true },
+				"ca_file": { "type": "string", "maxLength": 512 },
+				"client_cert_file": { "type": "string", "maxLength": 512 },
+				"client_key_file": { "type": "string", "maxLength": 512 }
+			},
+			"additionalProperties": false
+		},
+		"cache": {
+			"type": "object",
+			"properties": {
+				"enabled": { "type": "boolean", "default": true },
+				"enable": { "type": "boolean", "default": true },
+				"directory": { "type": "string", "maxLength": 512 },
+				"max_age_seconds": { "type": "integer", "minimum": 0, "maximum": 31536000, "default": 0 },
+				"warmup_on_start": { "type": "boolean", "default": true }
+			},
+			"additionalProperties": false
+		},
+		"connect_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000, "default": 5000 },
+		"request_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 120000, "default": 15000 },
+		"long_poll_seconds": { "type": "integer", "minimum": 1, "maximum": 55, "default": 25 },
+		"poll_wait_seconds": { "type": "integer", "minimum": 1, "maximum": 55, "default": 25 },
+		"poll_reconnect_backoff_ms": { "type": "integer", "minimum": 100, "maximum": 300000, "default": 2000 },
+		"reconnect_backoff_min_ms": { "type": "integer", "minimum": 100, "maximum": 30000, "default": 1000 },
+		"reconnect_backoff_max_ms": { "type": "integer", "minimum": 500, "maximum": 300000, "default": 30000 },
+		"push_timeout_ms": { "type": "integer", "minimum": 500, "maximum": 60000, "default": 5000 },
+		"push_retry_count": { "type": "integer", "minimum": 0, "maximum": 10, "default": 2 },
+		"push_retry_backoff_ms": { "type": "integer", "minimum": 100, "maximum": 30000, "default": 1000 },
+		"eventlog_level": { "type": "string", "enum": ["debug", "info", "warn", "err", "critical", "trace", "off"], "default": "info" }
+	},
+	"required": ["servers", "agent_token"],
 	"additionalProperties": false
 })";
 
@@ -63,7 +201,10 @@ inline constexpr const char* C_ApplyConfigSnapshotSchema = R"(
 						"allow_unknown_sources": { "type": "boolean" },
 						"media_timeout_seconds": { "type": "integer", "minimum": 0, "maximum": 3600 },
 						"ocs": { "type": "object" },
-						"cluster": { "type": "object" }
+						"cluster": { "type": "object" },
+						"hunt_groups": { "type": "object" },
+						"moh": { "type": "object" },
+						"conferences": { "type": "object" }
 					}
 				},
 				"profiles": {
@@ -204,7 +345,7 @@ inline constexpr const char* C_ProvisionUpsertRoleReqSchema = R"(
 			"type": "object",
 			"properties": {
 				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester", "irasnmp" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"description": { "type": "string", "maxLength": 500 },
 				"app_settings": { "type": "object" },
@@ -232,7 +373,7 @@ inline constexpr const char* C_ProvisionDeleteRoleReqSchema = R"(
 			"type": "object",
 			"properties": {
 				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester", "irasnmp" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"actor": { "type": "string", "maxLength": 128 },
 				"change_reason": { "type": "string", "maxLength": 500 },
@@ -257,7 +398,7 @@ inline constexpr const char* C_ProvisionListRolesReqSchema = R"(
 			"type": "object",
 			"properties": {
 				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester", "irasnmp" ] },
 				"reply_subject": { "type": "string", "minLength": 2 }
 			},
 			"required": ["cluster_id"],
@@ -277,7 +418,7 @@ inline constexpr const char* C_ProvisionUpsertNodeReqSchema = R"(
 			"type": "object",
 			"properties": {
 				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester", "irasnmp" ] },
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
 				"role_name": { "type": "string", "maxLength": 64 },
 				"ip_address": { "type": "string", "maxLength": 64 },
@@ -308,7 +449,7 @@ inline constexpr const char* C_ProvisionDeleteNodeReqSchema = R"(
 			"type": "object",
 			"properties": {
 				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester", "irasnmp" ] },
 				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
 				"actor": { "type": "string", "maxLength": 128 },
 				"change_reason": { "type": "string", "maxLength": 500 },
@@ -333,7 +474,7 @@ inline constexpr const char* C_ProvisionListNodesReqSchema = R"(
 			"type": "object",
 			"properties": {
 				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
-				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester" ] },
+				"service_id": { "type": "string", "enum": [ "iraproxy", "iraswitch", "iratap", "iracalltester", "irasnmp" ] },
 				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
 				"reply_subject": { "type": "string", "minLength": 2 }
 			},
@@ -1422,6 +1563,321 @@ inline constexpr const char* C_ProvisionListNumberListsReqSchema = R"(
 				{ "required": ["role_name"] },
 				{ "required": ["node_id"] }
 			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertHuntGroupReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_upsert_hunt_group" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraswitch" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+				"group_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+				"enabled": { "type": "boolean", "default": true },
+				"config": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "tenant_id", "group_name", "config"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteHuntGroupReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_delete_hunt_group" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraswitch" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+				"group_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "tenant_id", "group_name"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListHuntGroupsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_hunt_groups" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraswitch" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "maxLength": 50 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertConferenceRoomReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_upsert_conference_room" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraswitch" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+				"room_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+				"enabled": { "type": "boolean", "default": true },
+				"config": { "type": "object" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "tenant_id", "room_name", "config"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteConferenceRoomReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_delete_conference_room" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraswitch" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "minLength": 2, "maxLength": 50 },
+				"room_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+				"actor": { "type": "string", "maxLength": 128 },
+				"change_reason": { "type": "string", "maxLength": 500 },
+				"idempotency_key": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"dry_run": { "type": "boolean", "default": false },
+				"push_immediately": { "type": "boolean", "default": false },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id", "tenant_id", "room_name"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListConferenceRoomsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_conference_rooms" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "enum": [ "iraswitch" ] },
+				"role_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"tenant_id": { "type": "string", "maxLength": 50 },
+				"reply_subject": { "type": "string", "minLength": 2 }
+			},
+			"required": ["cluster_id", "service_id"],
+			"oneOf": [
+				{ "required": ["role_name"] },
+				{ "required": ["node_id"] }
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+// =============================================================================
+// Multi-Cluster Administration, Credentials, Revisions & Audit Schemas
+// =============================================================================
+
+inline constexpr const char* C_ProvisionListClustersReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_clusters" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "maxLength": 64 },
+				"active_window_seconds": { "type": "integer", "minimum": 5, "maximum": 3600, "default": 90 }
+			},
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionUpsertClusterCredReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_upsert_cluster_credential" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"credential_name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+				"token": { "type": "string", "minLength": 16, "maxLength": 256 },
+				"description": { "type": "string", "maxLength": 500 },
+				"enabled": { "type": "boolean", "default": true },
+				"actor": { "type": "string", "maxLength": 128 }
+			},
+			"required": ["cluster_id", "credential_name"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionDeleteClusterCredReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_delete_cluster_credential" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"credential_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"actor": { "type": "string", "maxLength": 128 }
+			},
+			"required": ["cluster_id", "credential_name"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListClusterCredsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_cluster_credentials" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 }
+			},
+			"required": ["cluster_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListRevisionsReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_revisions" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"node_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+				"limit": { "type": "integer", "minimum": 1, "maximum": 500, "default": 50 }
+			},
+			"required": ["cluster_id", "service_id", "node_id"],
+			"additionalProperties": false
+		}
+	},
+	"required": ["event_name", "event_data"]
+})";
+
+inline constexpr const char* C_ProvisionListAuditLogReqSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"event_name": { "const": "request_list_audit_log" },
+		"event_data": {
+			"type": "object",
+			"properties": {
+				"cluster_id": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"service_id": { "type": "string", "maxLength": 64 },
+				"node_id": { "type": "string", "maxLength": 128 },
+				"limit": { "type": "integer", "minimum": 1, "maximum": 500, "default": 100 }
+			},
+			"required": ["cluster_id"],
 			"additionalProperties": false
 		}
 	},

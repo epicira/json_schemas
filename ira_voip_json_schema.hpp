@@ -1130,9 +1130,512 @@ inline constexpr const char* C_TenantSchema = R"(
 				},
 				"additionalProperties": false
 			}
+		},
+		"hunt_groups": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+					"number": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"enabled": { "type": "boolean", "default": true },
+					"display_name": { "type": "string", "maxLength": 64, "pattern": "^[^\\r\\n]*$" },
+					"access": { "type": "string", "enum": ["internal_only", "did_enabled"], "default": "internal_only" },
+					"dids": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+					},
+					"profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"mode": { "type": "string", "enum": ["sequential", "concurrent"], "default": "sequential" },
+					"strategy": { "type": "string", "enum": ["list", "round_robin", "most_idle", "least_called"], "default": "list" },
+					"max_parallel": { "type": "integer", "minimum": 1, "maximum": 64, "default": 10 },
+					"ring_timeout_seconds": { "type": "integer", "minimum": 2, "maximum": 120, "default": 15 },
+					"max_hunt_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 90 },
+					"max_cycles": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
+					"max_concurrent_calls": { "type": "integer", "minimum": 1, "maximum": 500, "default": 20 },
+					"skip_busy_extensions": { "type": "boolean", "default": true },
+					"wrap_up_seconds": { "type": "integer", "minimum": 0, "maximum": 300, "default": 0 },
+					"ignore_member_forwarding": { "type": "boolean", "default": true },
+					"caller_id_prefix": { "type": "string", "maxLength": 32, "pattern": "^[^\\r\\n]*$" },
+					"ringback_file": { "type": "string", "maxLength": 300 },
+					"pstn_confirm_answer": { "type": "boolean", "default": false },
+					"pstn_confirm_digit": { "type": "string", "pattern": "^[0-9*#]$", "default": "1" },
+					"pstn_confirm_timeout_seconds": { "type": "integer", "minimum": 2, "maximum": 30, "default": 8 },
+					"pstn_confirm_prompt_file": { "type": "string", "maxLength": 300 },
+					"gateways": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+					},
+					"calling_permissions": {
+						"type": "object",
+						"properties": {
+							"local": { "type": "boolean", "default": true },
+							"domestic": { "type": "boolean", "default": true },
+							"international": { "type": "boolean", "default": false }
+						},
+						"additionalProperties": false
+					},
+					"effective_caller_id_number": { "type": "string", "maxLength": 64 },
+					"effective_caller_id_name": { "type": "string", "maxLength": 64 },
+					"cndr": {
+						"type": "object",
+						"properties": {
+							"outbound_restrict": { "type": "boolean", "default": false },
+							"inbound_restrict": { "type": "boolean", "default": false },
+							"inbound_reject_anonymous": { "type": "boolean", "default": false },
+							"sip_cid_type": { "type": "string", "enum": ["pid", "rpid", "none"] }
+						},
+						"additionalProperties": false
+					},
+					"ocs_account": { "type": "string", "maxLength": 128 },
+					"allow_dynamic_suspend": { "type": "boolean", "default": true },
+					"default_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 480, "default": 15 },
+					"max_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 480 },
+					"members": {
+						"type": "array",
+						"minItems": 1,
+						"items": {
+							"type": "object",
+							"required": [ "type" ],
+							"properties": {
+								"type": { "type": "string", "enum": ["extension", "extension_range", "pstn"] },
+								"enabled": { "type": "boolean", "default": true }
+							},
+							"allOf": [
+								{
+									"if": { "properties": { "type": { "const": "extension" } } },
+									"then": {
+										"properties": {
+											"type": { "const": "extension" },
+											"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+											"enabled": { "type": "boolean", "default": true }
+										},
+										"required": [ "extension" ],
+										"additionalProperties": false
+									}
+								},
+								{
+									"if": { "properties": { "type": { "const": "extension_range" } } },
+									"then": {
+										"properties": {
+											"type": { "const": "extension_range" },
+											"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+											"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+											"enabled": { "type": "boolean", "default": true }
+										},
+										"required": [ "start", "end" ],
+										"additionalProperties": false
+									}
+								},
+								{
+									"if": { "properties": { "type": { "const": "pstn" } } },
+									"then": {
+										"properties": {
+											"type": { "const": "pstn" },
+											"number": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^\\+?[0-9]{3,32}$" },
+											"call_scope": { "type": "string", "enum": ["local", "domestic", "international"], "default": "domestic" },
+											"gateways": {
+												"type": "array",
+												"uniqueItems": true,
+												"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+											},
+											"enabled": { "type": "boolean", "default": true }
+										},
+										"required": [ "number" ],
+										"additionalProperties": false
+									}
+								}
+							]
+						}
+					},
+					"on_failure": {
+						"type": "object",
+						"properties": {
+							"action": { "type": "string", "enum": ["reject", "voicemail", "hunt_group", "number", "play"], "default": "reject" },
+							"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 },
+							"mailbox": { "type": "string", "minLength": 1, "maxLength": 64 },
+							"greeting": { "type": "string", "enum": ["auto", "unavailable", "busy", "none"], "default": "unavailable" },
+							"target_group": { "type": "string", "minLength": 1, "maxLength": 64 },
+							"destination": { "type": "string", "minLength": 1, "maxLength": 64 },
+							"file": { "type": "string", "minLength": 1, "maxLength": 300 },
+							"duration_seconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 15 }
+						},
+						"allOf": [
+							{
+								"if": { "properties": { "action": { "const": "voicemail" } }, "required": ["action"] },
+								"then": { "required": ["mailbox"] }
+							},
+							{
+								"if": { "properties": { "action": { "const": "hunt_group" } }, "required": ["action"] },
+								"then": { "required": ["target_group"] }
+							},
+							{
+								"if": { "properties": { "action": { "const": "number" } }, "required": ["action"] },
+								"then": { "required": ["destination"] }
+							},
+							{
+								"if": { "properties": { "action": { "const": "play" } }, "required": ["action"] },
+								"then": { "required": ["file"] }
+							}
+						],
+						"additionalProperties": false
+					}
+				},
+				"required": [ "name", "number", "members" ],
+				"allOf": [
+					{
+						"if": { "properties": { "access": { "const": "did_enabled" } }, "required": ["access"] },
+						"then": { "required": ["dids"], "properties": { "dids": { "minItems": 1 } } }
+					},
+					{
+						"if": { "properties": { "access": { "const": "internal_only" } }, "required": ["access"] },
+						"then": { "properties": { "dids": { "maxItems": 0 } } }
+					}
+				],
+				"additionalProperties": false
+			}
+		},
+		"moh": {
+			"type": "object",
+			"properties": {
+				"default_class": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"default_file": { "type": "string", "maxLength": 300 },
+				"server_moh_on_hold": { "type": "boolean" }
+			},
+			"additionalProperties": false
+		},
+		"conference": {
+			"type": "object",
+			"properties": {
+				"enable": { "type": "boolean", "default": true },
+				"factory_user": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"factory_number": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"max_participants": { "type": "integer", "minimum": 2, "maximum": 200 },
+				"max_duration_minutes": { "type": "integer", "minimum": 0, "maximum": 1440 },
+				"entry_chime": { "type": "boolean" },
+				"exit_chime": { "type": "boolean" },
+				"moh_when_alone": { "type": "boolean" }
+			},
+			"additionalProperties": false
+		},
+		"conference_rooms": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+					"room_number": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"enabled": { "type": "boolean", "default": true },
+					"display_name": { "type": "string", "maxLength": 64, "pattern": "^[^\\r\\n]*$" },
+					"access": { "type": "string", "enum": ["internal_only", "did_enabled"], "default": "internal_only" },
+					"dids": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+					},
+					"profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"host_pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+					"participant_pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+					"wait_for_host": { "type": "boolean", "default": false },
+					"end_when_host_leaves": { "type": "boolean", "default": false },
+					"max_participants": { "type": "integer", "minimum": 2, "maximum": 200, "default": 25 },
+					"max_duration_minutes": { "type": "integer", "minimum": 0, "maximum": 1440, "default": 240 },
+					"moh_when_alone": { "type": "boolean", "default": true },
+					"moh_class": { "type": "string", "minLength": 1, "maxLength": 64 },
+					"moh_file": { "type": "string", "maxLength": 300 },
+					"entry_chime": { "type": "boolean", "default": true },
+					"exit_chime": { "type": "boolean", "default": true },
+					"announce_count": { "type": "boolean", "default": false },
+					"record": { "type": "boolean", "default": false },
+					"record_format": { "type": "string", "enum": ["pcm_wav", "wav", "ulaw_wav", "alaw_wav", "g722_wav", "flac", "mp3"], "default": "pcm_wav" },
+					"siprec_gateways": {
+						"type": "array",
+						"uniqueItems": true,
+						"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+					},
+					"schedule": {
+						"type": "object",
+						"properties": {
+							"start_utc": { "type": "string", "minLength": 10, "maxLength": 40 },
+							"end_utc": { "type": "string", "minLength": 10, "maxLength": 40 }
+						},
+						"additionalProperties": false
+					}
+				},
+				"required": [ "name", "room_number" ],
+				"allOf": [
+					{
+						"if": { "properties": { "access": { "const": "did_enabled" } }, "required": ["access"] },
+						"then": { "required": ["dids"], "properties": { "dids": { "minItems": 1 } } }
+					},
+					{
+						"if": { "properties": { "access": { "const": "internal_only" } }, "required": ["access"] },
+						"then": { "properties": { "dids": { "maxItems": 0 } } }
+					}
+				],
+				"additionalProperties": false
+			}
 		}
 	},
 	"required": [ "tenant_id" ],
+	"additionalProperties": false
+})";
+
+// Standalone schema for a single hunt group object (used by IraProvisionAgent and unit tests).
+inline constexpr const char* C_HuntGroupSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+		"number": { "type": "string", "minLength": 1, "maxLength": 64 },
+		"enabled": { "type": "boolean", "default": true },
+		"display_name": { "type": "string", "maxLength": 64, "pattern": "^[^\\r\\n]*$" },
+		"access": { "type": "string", "enum": ["internal_only", "did_enabled"], "default": "internal_only" },
+		"dids": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+		},
+		"profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+		"mode": { "type": "string", "enum": ["sequential", "concurrent"], "default": "sequential" },
+		"strategy": { "type": "string", "enum": ["list", "round_robin", "most_idle", "least_called"], "default": "list" },
+		"max_parallel": { "type": "integer", "minimum": 1, "maximum": 64, "default": 10 },
+		"ring_timeout_seconds": { "type": "integer", "minimum": 2, "maximum": 120, "default": 15 },
+		"max_hunt_seconds": { "type": "integer", "minimum": 5, "maximum": 600, "default": 90 },
+		"max_cycles": { "type": "integer", "minimum": 1, "maximum": 10, "default": 1 },
+		"max_concurrent_calls": { "type": "integer", "minimum": 1, "maximum": 500, "default": 20 },
+		"skip_busy_extensions": { "type": "boolean", "default": true },
+		"wrap_up_seconds": { "type": "integer", "minimum": 0, "maximum": 300, "default": 0 },
+		"ignore_member_forwarding": { "type": "boolean", "default": true },
+		"caller_id_prefix": { "type": "string", "maxLength": 32, "pattern": "^[^\\r\\n]*$" },
+		"ringback_file": { "type": "string", "maxLength": 300 },
+		"pstn_confirm_answer": { "type": "boolean", "default": false },
+		"pstn_confirm_digit": { "type": "string", "pattern": "^[0-9*#]$", "default": "1" },
+		"pstn_confirm_timeout_seconds": { "type": "integer", "minimum": 2, "maximum": 30, "default": 8 },
+		"pstn_confirm_prompt_file": { "type": "string", "maxLength": 300 },
+		"gateways": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+		},
+		"calling_permissions": {
+			"type": "object",
+			"properties": {
+				"local": { "type": "boolean", "default": true },
+				"domestic": { "type": "boolean", "default": true },
+				"international": { "type": "boolean", "default": false }
+			},
+			"additionalProperties": false
+		},
+		"effective_caller_id_number": { "type": "string", "maxLength": 64 },
+		"effective_caller_id_name": { "type": "string", "maxLength": 64 },
+		"cndr": {
+			"type": "object",
+			"properties": {
+				"outbound_restrict": { "type": "boolean", "default": false },
+				"inbound_restrict": { "type": "boolean", "default": false },
+				"inbound_reject_anonymous": { "type": "boolean", "default": false },
+				"sip_cid_type": { "type": "string", "enum": ["pid", "rpid", "none"] }
+			},
+			"additionalProperties": false
+		},
+		"ocs_account": { "type": "string", "maxLength": 128 },
+		"allow_dynamic_suspend": { "type": "boolean", "default": true },
+		"default_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 480, "default": 15 },
+		"max_suspend_minutes": { "type": "integer", "minimum": 1, "maximum": 1440, "default": 480 },
+		"members": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"required": [ "type" ],
+				"properties": {
+					"type": { "type": "string", "enum": ["extension", "extension_range", "pstn"] },
+					"enabled": { "type": "boolean", "default": true }
+				},
+				"allOf": [
+					{
+						"if": { "properties": { "type": { "const": "extension" } } },
+						"then": {
+							"properties": {
+								"type": { "const": "extension" },
+								"extension": { "type": "string", "minLength": 1, "maxLength": 64 },
+								"enabled": { "type": "boolean", "default": true }
+							},
+							"required": [ "extension" ],
+							"additionalProperties": false
+						}
+					},
+					{
+						"if": { "properties": { "type": { "const": "extension_range" } } },
+						"then": {
+							"properties": {
+								"type": { "const": "extension_range" },
+								"start": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+								"end": { "type": "string", "pattern": "^[0-9]{1,18}$" },
+								"enabled": { "type": "boolean", "default": true }
+							},
+							"required": [ "start", "end" ],
+							"additionalProperties": false
+						}
+					},
+					{
+						"if": { "properties": { "type": { "const": "pstn" } } },
+						"then": {
+							"properties": {
+								"type": { "const": "pstn" },
+								"number": { "type": "string", "minLength": 3, "maxLength": 64, "pattern": "^\\+?[0-9]{3,32}$" },
+								"call_scope": { "type": "string", "enum": ["local", "domestic", "international"], "default": "domestic" },
+								"gateways": {
+									"type": "array",
+									"uniqueItems": true,
+									"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+								},
+								"enabled": { "type": "boolean", "default": true }
+							},
+							"required": [ "number" ],
+							"additionalProperties": false
+						}
+					}
+				]
+			}
+		},
+		"on_failure": {
+			"type": "object",
+			"properties": {
+				"action": { "type": "string", "enum": ["reject", "voicemail", "hunt_group", "number", "play"], "default": "reject" },
+				"code": { "type": "integer", "minimum": 300, "maximum": 699, "default": 480 },
+				"mailbox": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"greeting": { "type": "string", "enum": ["auto", "unavailable", "busy", "none"], "default": "unavailable" },
+				"target_group": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"destination": { "type": "string", "minLength": 1, "maxLength": 64 },
+				"file": { "type": "string", "minLength": 1, "maxLength": 300 },
+				"duration_seconds": { "type": "integer", "minimum": 1, "maximum": 300, "default": 15 }
+			},
+			"allOf": [
+				{
+					"if": { "properties": { "action": { "const": "voicemail" } }, "required": ["action"] },
+					"then": { "required": ["mailbox"] }
+				},
+				{
+					"if": { "properties": { "action": { "const": "hunt_group" } }, "required": ["action"] },
+					"then": { "required": ["target_group"] }
+				},
+				{
+					"if": { "properties": { "action": { "const": "number" } }, "required": ["action"] },
+					"then": { "required": ["destination"] }
+				},
+				{
+					"if": { "properties": { "action": { "const": "play" } }, "required": ["action"] },
+					"then": { "required": ["file"] }
+				}
+			],
+			"additionalProperties": false
+		}
+	},
+	"required": [ "name", "number", "members" ],
+	"allOf": [
+		{
+			"if": { "properties": { "access": { "const": "did_enabled" } }, "required": ["access"] },
+			"then": { "required": ["dids"], "properties": { "dids": { "minItems": 1 } } }
+		},
+		{
+			"if": { "properties": { "access": { "const": "internal_only" } }, "required": ["access"] },
+			"then": { "properties": { "dids": { "maxItems": 0 } } }
+		}
+	],
+	"additionalProperties": false
+})";
+
+// Optional standalone file <tenants_dir>/<tenant_id>/hunt_groups.json
+inline constexpr const char* C_HuntGroupsFileSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"hunt_groups": {
+			"type": "array",
+			"items": { "type": "object" }
+		}
+	},
+	"required": [ "hunt_groups" ],
+	"additionalProperties": false
+})";
+
+// Standalone schema for a single conference room object (used by IraProvisionAgent and unit tests).
+inline constexpr const char* C_ConferenceRoomSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"name": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+		"room_number": { "type": "string", "minLength": 1, "maxLength": 64 },
+		"enabled": { "type": "boolean", "default": true },
+		"display_name": { "type": "string", "maxLength": 64, "pattern": "^[^\\r\\n]*$" },
+		"access": { "type": "string", "enum": ["internal_only", "did_enabled"], "default": "internal_only" },
+		"dids": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+		},
+		"profile": { "type": "string", "minLength": 1, "maxLength": 64 },
+		"host_pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+		"participant_pin": { "type": "string", "pattern": "^[0-9]{0,16}$" },
+		"wait_for_host": { "type": "boolean", "default": false },
+		"end_when_host_leaves": { "type": "boolean", "default": false },
+		"max_participants": { "type": "integer", "minimum": 2, "maximum": 200, "default": 25 },
+		"max_duration_minutes": { "type": "integer", "minimum": 0, "maximum": 1440, "default": 240 },
+		"moh_when_alone": { "type": "boolean", "default": true },
+		"moh_class": { "type": "string", "minLength": 1, "maxLength": 64 },
+		"moh_file": { "type": "string", "maxLength": 300 },
+		"entry_chime": { "type": "boolean", "default": true },
+		"exit_chime": { "type": "boolean", "default": true },
+		"announce_count": { "type": "boolean", "default": false },
+		"record": { "type": "boolean", "default": false },
+		"record_format": { "type": "string", "enum": ["pcm_wav", "wav", "ulaw_wav", "alaw_wav", "g722_wav", "flac", "mp3"], "default": "pcm_wav" },
+		"siprec_gateways": {
+			"type": "array",
+			"uniqueItems": true,
+			"items": { "type": "string", "minLength": 1, "maxLength": 64 }
+		},
+		"schedule": {
+			"type": "object",
+			"properties": {
+				"start_utc": { "type": "string", "minLength": 10, "maxLength": 40 },
+				"end_utc": { "type": "string", "minLength": 10, "maxLength": 40 }
+			},
+			"additionalProperties": false
+		}
+	},
+	"required": [ "name", "room_number" ],
+	"allOf": [
+		{
+			"if": { "properties": { "access": { "const": "did_enabled" } }, "required": ["access"] },
+			"then": { "required": ["dids"], "properties": { "dids": { "minItems": 1 } } }
+		},
+		{
+			"if": { "properties": { "access": { "const": "internal_only" } }, "required": ["access"] },
+			"then": { "properties": { "dids": { "maxItems": 0 } } }
+		}
+	],
+	"additionalProperties": false
+})";
+
+// Optional standalone file <tenants_dir>/<tenant_id>/conference_rooms.json
+inline constexpr const char* C_ConferenceRoomsFileSchema = R"(
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"conference_rooms": {
+			"type": "array",
+			"items": { "type": "object" }
+		}
+	},
+	"required": [ "conference_rooms" ],
 	"additionalProperties": false
 })";
 
